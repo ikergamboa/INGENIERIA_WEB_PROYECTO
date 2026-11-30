@@ -10,6 +10,7 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Bases de datos (ACTIVAR SOLO CUANDO SE VAYAN A SUBIR PLATOS PARA TRABAJAR TODOS)
+# Bases de datos (COMENTAR SOLO CUANDO SE VAYAN A SUBIR PLATOS PARA TRABAJAR TODOS)
 # db.sqlite3
-media/ # Imagenes de platos que sube el administrador
+# Imagenes de platos que sube el administrador
+# media/

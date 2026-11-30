@@ -1,34 +1,45 @@
 {% extends 'base.html' %}
 
+{% block clase_main %}main-platos{% endblock %}
+
 {% block content %}
   <h2>Menús Disponibles</h2>
 
-  <ul>
+  <ul class="carta">
     {% for plato in platos %}
-      <li>
-        {% if plato.imagen %}
-          <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}" class="plato-imagen" loading="lazy">
-        {% endif %}
-        <strong>{{ plato.nombre }}</strong> - {{ plato.precio }}€<br>
-        <p>{{ plato.descripcion }}</p>
+      <li class="plato">
 
-        {% if plato.num_disponible > 0 %}
-          <span style="color: green;">Disponible ({{ plato.num_disponible }} uds.)</span>
-          
-          {% if user.is_authenticated %}
-            <form method="POST" action="{% url 'pedidos:hacer_pedido' plato.id %}" style="margin-top: 10px;">
-              {% csrf_token %}
-              <label for="cantidad">Cantidad:</label>
-              <input type="number" name="cantidad" value="1" min="1" max="{{ plato.num_disponible }}">
-              <input type="submit" value="Pedir ahora">
-            </form>
-          {% else %}
-            <p><small><a href="{% url 'gestion:login' %}">Inicia sesión</a> para realizar un pedido.</small></p>
+        <div class="plato-foto">
+          {% if plato.imagen %}
+            <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}" class="plato-imagen" loading="lazy">
           {% endif %}
 
-        {% else %}
-          <span style="color: red; font-weight: bold;">AGOTADO</span>
+          <span class="plato-etiqueta">{{ plato.get_categoria_display }}</span>
+
+          {% if plato.num_disponible > 0 %}
+            {% if user.is_authenticated %}
+              <form method="POST" action="{% url 'pedidos:hacer_pedido' plato.id %}" class="plato-pedir">
+                {% csrf_token %}
+                <input type="number" name="cantidad" value="1" min="1" max="{{ plato.num_disponible }}">
+                <input type="submit" value="+">
+              </form>
+            {% endif %}
+          {% else %}
+            <span class="plato-agotado">Agotado</span>
+          {% endif %}
+        </div>
+
+        <p class="plato-nombre">{{ plato.nombre }}</p>
+
+        <div class="plato-info">
+          <span class="pastilla">{{ plato.calorias }} kcal</span>
+          <span class="plato-precio">{{ plato.precio }} €</span>
+        </div>
+
+        {% if plato.num_disponible > 0 and not user.is_authenticated %}
+          <p><small><a href="{% url 'gestion:login' %}">Inicia sesión</a> para pedir.</small></p>
         {% endif %}
+
       </li>
     {% endfor %}
   </ul>
