@@ -9,8 +9,3 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
-
-# Bases de datos (COMENTAR SOLO CUANDO SE VAYAN A SUBIR PLATOS PARA TRABAJAR TODOS)
-db.sqlite3
-# Imagenes de platos que sube el administrador
-media/
