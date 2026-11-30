@@ -4,4 +4,4 @@ from .models import Plato
 class PlatoForm(forms.ModelForm):
     class Meta:
         model = Plato
-        fields = ['nombre', 'descripcion', 'precio', 'categoria', 'calorias', 'num_disponible']
+        fields = ['nombre', 'descripcion', 'precio', 'categoria', 'calorias', 'num_disponible', 'imagen']

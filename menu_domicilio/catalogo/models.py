@@ -16,6 +16,8 @@ class Plato(models.Model):
     precio = models.DecimalField(max_digits=6, decimal_places=2, verbose_name="Precio (€)")
     calorias = models.PositiveIntegerField(verbose_name="Calorías (kcal)")
     num_disponible = models.PositiveIntegerField(default=0, verbose_name="Número disponible")
+    # es obligatorio poner la imagen
+    imagen = models.ImageField(upload_to='platos/', null=True, verbose_name="Imagen")
 
     # para saber si un plato está disponible 
     @property

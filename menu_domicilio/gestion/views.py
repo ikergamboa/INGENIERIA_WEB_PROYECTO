@@ -85,7 +85,7 @@ def panel_cocina(request):
 @staff_member_required
 def crear_plato(request):
     if request.method == 'POST':
-        form = PlatoForm(request.POST)
+        form = PlatoForm(request.POST, request.FILES)
         if form.is_valid():
             form.save()
             return redirect('gestion:panel_cocina')
@@ -97,7 +97,7 @@ def crear_plato(request):
 def editar_plato(request, plato_id):
     plato = get_object_or_404(Plato, pk=plato_id)
     if request.method == 'POST':
-        form = PlatoForm(request.POST, instance=plato)
+        form = PlatoForm(request.POST, request.FILES, instance=plato)
         if form.is_valid():
             form.save()
             return redirect('gestion:panel_cocina')

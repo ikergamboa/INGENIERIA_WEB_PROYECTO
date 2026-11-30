@@ -6,6 +6,9 @@
   <ul>
     {% for plato in platos %}
       <li>
+        {% if plato.imagen %}
+          <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}" class="plato-imagen" loading="lazy">
+        {% endif %}
         <strong>{{ plato.nombre }}</strong> - {{ plato.precio }}€<br>
         <p>{{ plato.descripcion }}</p>
 
