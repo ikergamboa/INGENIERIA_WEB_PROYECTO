@@ -3,11 +3,14 @@
 {% block clase_main %}main-platos{% endblock %}
 
 {% block content %}
-  <h2>Menús Disponibles</h2>
+  <h2>Platos Disponibles</h2>
+
+  {% for seccion in secciones %}
+  <h3 class="seccion-titulo">{{ seccion.titulo }}</h3>
 
   <ul class="carta">
-    {% for plato in platos %}
-      <li class="plato">
+    {% for plato in seccion.platos %}
+        <li class="plato">
 
         <div class="plato-foto">
           {% if plato.imagen %}
@@ -41,6 +44,9 @@
         {% endif %}
 
       </li>
+    {% empty %}
+      <li class="seccion-vacia">Próximamente</li>
     {% endfor %}
   </ul>
+  {% endfor %}
 {% endblock %}

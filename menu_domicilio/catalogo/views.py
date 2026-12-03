@@ -20,3 +20,13 @@ class MenusDisponiblesView(ListView):
     
     # context_object_name define el nombre de la variable que recibirá el HTML
     context_object_name = 'platos'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['secciones'] = [
+            {'titulo': 'Primeros', 'platos': Plato.objects.filter(categoria='PRIMERO')},
+            {'titulo': 'Segundos', 'platos': Plato.objects.filter(categoria='SEGUNDO')},
+            {'titulo': 'Postres',  'platos': Plato.objects.filter(categoria='POSTRE')},
+            {'titulo': 'Bebidas',  'platos': Plato.objects.filter(categoria='BEBIDA')},
+        ]
+        return context
