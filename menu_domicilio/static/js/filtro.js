@@ -2,7 +2,7 @@
 
 // 1. Seleccionamos los botones y las tarjetas de platos
 const botones = document.querySelectorAll('.filtro');
-const platos = document.querySelectorAll('.plato');
+const platos = document.querySelectorAll('.seccion');   // cada sección lleva su clase cat-CATEGORIA
 
 // 2. A cada botón le ponemos un "escuchador" de clic
 botones.forEach(boton => {

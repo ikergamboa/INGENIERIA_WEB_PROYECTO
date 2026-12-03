@@ -318,7 +318,6 @@ button:hover,
     margin: 0;
     box-shadow: none;
 }
-<<<<<<< HEAD
 .seccion-titulo {
     text-align: center;
     text-transform: uppercase;
@@ -330,7 +329,7 @@ button:hover,
     grid-column: 1 / -1;
     text-align: center;
     color: #64748b;
-=======
+}
 
 /* Filtro de categorías del catálogo (ver static/js/filtro.js) */
 .oculto {
@@ -360,5 +359,4 @@ button:hover,
     background: #1e293b;
     color: #ffffff;
     border-color: #1e293b;
->>>>>>> c6ec499ac554ea6658d9dad9336d4aaeb592054b
 }
