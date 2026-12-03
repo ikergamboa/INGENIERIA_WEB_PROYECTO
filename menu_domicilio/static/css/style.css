@@ -318,6 +318,7 @@ button:hover,
     margin: 0;
     box-shadow: none;
 }
+<<<<<<< HEAD
 .seccion-titulo {
     text-align: center;
     text-transform: uppercase;
@@ -329,4 +330,35 @@ button:hover,
     grid-column: 1 / -1;
     text-align: center;
     color: #64748b;
+=======
+
+/* Filtro de categorías del catálogo (ver static/js/filtro.js) */
+.oculto {
+    display: none;
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.filtro {
+    background: #ffffff;
+    color: #1e293b;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 0.4rem 1rem;
+}
+
+.filtro:hover {
+    background: #f1f5f9;
+}
+
+.filtro.activo {
+    background: #1e293b;
+    color: #ffffff;
+    border-color: #1e293b;
+>>>>>>> c6ec499ac554ea6658d9dad9336d4aaeb592054b
 }

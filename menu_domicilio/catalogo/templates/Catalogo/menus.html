@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block clase_main %}main-platos{% endblock %}
 
@@ -8,9 +9,23 @@
   {% for seccion in secciones %}
   <h3 class="seccion-titulo">{{ seccion.titulo }}</h3>
 
+  <!-- Filtro por categoría (lo controla static/js/filtro.js) -->
+  <div class="filtros">
+    <button type="button" class="filtro activo" value="TODOS">Todos</button>
+    <button type="button" class="filtro" value="PRIMERO">Primeros</button>
+    <button type="button" class="filtro" value="SEGUNDO">Segundos</button>
+    <button type="button" class="filtro" value="POSTRE">Postres</button>
+    <button type="button" class="filtro" value="BEBIDA">Bebidas</button>
+  </div>
+
   <ul class="carta">
+<<<<<<< HEAD
     {% for plato in seccion.platos %}
         <li class="plato">
+=======
+    {% for plato in platos %}
+      <li class="plato cat-{{ plato.categoria }}">
+>>>>>>> c6ec499ac554ea6658d9dad9336d4aaeb592054b
 
         <div class="plato-foto">
           {% if plato.imagen %}
@@ -48,5 +63,11 @@
       <li class="seccion-vacia">Próximamente</li>
     {% endfor %}
   </ul>
+<<<<<<< HEAD
   {% endfor %}
+=======
+
+  <!-- JS del filtro: al final para que los botones y las tarjetas ya existan -->
+  <script src="{% static 'js/filtro.js' %}"></script>
+>>>>>>> c6ec499ac554ea6658d9dad9336d4aaeb592054b
 {% endblock %}
