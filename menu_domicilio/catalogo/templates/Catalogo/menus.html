@@ -15,6 +15,19 @@
     <button type="button" class="filtro" value="BEBIDA">Bebidas</button>
   </div>
 
+  <div class="buscador">
+    <label for="buscar-plato">Buscar platos</label>
+    <input
+      type="search"
+      id="buscar-plato"
+      placeholder="Buscar platos por nombre…"
+    >
+  </div>
+
+  <p id="sin-resultados" class="oculto" role="status">
+    No se han encontrado platos.
+  </p>
+
   {% for seccion in secciones %}
   <section class="seccion cat-{{ seccion.clave }}">
   <h3 class="seccion-titulo">{{ seccion.titulo }}</h3>

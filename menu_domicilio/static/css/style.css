@@ -360,3 +360,33 @@ button:hover,
     color: #ffffff;
     border-color: #1e293b;
 }
+/* Buscador del catálogo */
+.buscador {
+    max-width: 550px;
+    margin-bottom: 2rem;
+}
+
+.buscador label {
+    margin-bottom: 0.5rem;
+}
+
+.buscador input {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #1e293b;
+    font: inherit;
+}
+
+.buscador input:focus {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+#sin-resultados {
+    padding: 1.5rem;
+    text-align: center;
+    color: #475569;
+}

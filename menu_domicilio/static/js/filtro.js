@@ -21,5 +21,63 @@ botones.forEach(boton => {
         plato.classList.add('oculto');
       }
     });
+
+    // Aplicamos también la búsqueda al cambiar de categoría.
+    buscarPlatos();
   });
 });
+
+// Buscador de platos
+const buscador = document.querySelector('#buscar-plato');
+const mensajeVacio = document.querySelector('#sin-resultados');
+
+// Permite buscar sin distinguir mayúsculas ni tildes.
+function normalizar(texto) {
+  return texto.trim().toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function buscarPlatos() {
+  const busqueda = normalizar(buscador.value);
+  const categoria = document.querySelector('.filtro.activo').value;
+  let totalVisibles = 0;
+
+  platos.forEach(seccion => {
+    const coincideCategoria =
+      categoria === 'TODOS' ||
+      seccion.classList.contains('cat-' + categoria);
+
+    let visibles = 0;
+
+    seccion.querySelectorAll('.plato').forEach(plato => {
+      const nombre = plato.querySelector('.plato-nombre').textContent;
+      const mostrar =
+        coincideCategoria &&
+        normalizar(nombre).includes(busqueda);
+
+      plato.classList.toggle('oculto', !mostrar);
+
+      if (mostrar) {
+        visibles++;
+      }
+    });
+
+    // Ocultamos las secciones sin coincidencias durante la búsqueda.
+    seccion.classList.toggle(
+      'oculto',
+      !coincideCategoria || (busqueda !== '' && visibles === 0)
+    );
+
+    totalVisibles += visibles;
+  });
+
+  mensajeVacio.classList.toggle(
+    'oculto',
+    busqueda === '' || totalVisibles > 0
+  );
+}
+
+// Actualizamos los resultados mientras se escribe.
+buscador.addEventListener('input', buscarPlatos);
+buscarPlatos();
