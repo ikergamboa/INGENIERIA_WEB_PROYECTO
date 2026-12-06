@@ -1,8 +1,10 @@
 import io
+import shutil
+import tempfile
 from PIL import Image
 from django.core.files.uploadedfile import SimpleUploadedFile
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from decimal import Decimal
 from django.urls import reverse
 from django.contrib.auth.models import User
@@ -10,8 +12,19 @@ from django.contrib.auth.models import User
 from catalogo.models import Plato
 from pedidos.models import Cliente
 
-# Create your tests here.
+# Carpeta temporal para las imágenes subidas durante los tests:
+# así no se guardan archivos de prueba en la carpeta media/ real del proyecto.
+MEDIA_TEMPORAL = tempfile.mkdtemp()
+
+
+@override_settings(MEDIA_ROOT=MEDIA_TEMPORAL)
 class GestionTests(TestCase):
+
+    @classmethod
+    def tearDownClass(cls):
+        # Borramos la carpeta temporal con las imágenes de prueba al terminar.
+        shutil.rmtree(MEDIA_TEMPORAL, ignore_errors=True)
+        super().tearDownClass()
     
     def setUp(self):
         self.password = "Clave1234"
@@ -95,3 +108,46 @@ class GestionTests(TestCase):
         )
         self.assertRedirects(resp_borrar, reverse("gestion:panel_cocina"))
         self.assertFalse(Plato.objects.filter(pk=plato.pk).exists())
+
+    def test_cliente_no_puede_crear_plato(self):
+        # Riesgo: que un usuario sin permisos de cocina (no staff) pueda modificar la carta.
+        self.client.force_login(self.cliente_user)
+        platos_antes = Plato.objects.count()
+
+        respuesta = self.client.post(
+            reverse("gestion:crear_plato"),
+            {
+                "nombre": "Plato no autorizado",
+                "precio": "5.00",
+                "categoria": "POSTRE",
+                "calorias": 200,
+                "num_disponible": 1,
+                "imagen": self._crear_imagen_test("intruso.jpg"),
+            },
+        )
+
+        # @staff_member_required lo manda al login del panel de administración
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertIn(reverse("admin:login"), respuesta.url)
+        self.assertEqual(Plato.objects.count(), platos_antes)
+
+    def test_crear_plato_sin_imagen(self):
+        # Riesgo: que se guarden platos sin foto (la imagen es obligatoria).
+        self.client.force_login(self.staff_user)
+
+        respuesta = self.client.post(
+            reverse("gestion:crear_plato"),
+            {
+                "nombre": "Plato sin foto",
+                "descripcion": "Falta la imagen",
+                "precio": "6.00",
+                "categoria": "PRIMERO",
+                "calorias": 300,
+                "num_disponible": 2,
+            },
+        )
+
+        # No redirige: vuelve a mostrar el formulario con el error en el campo imagen
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertIn("imagen", respuesta.context["form"].errors)
+        self.assertFalse(Plato.objects.filter(nombre="Plato sin foto").exists())

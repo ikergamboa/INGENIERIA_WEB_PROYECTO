@@ -1,4 +1,4 @@
-# Las comprobaciones de la API se realizan manualmente desde Postman.
+# Tests de la app pedidos: privacidad de los pedidos, pedido correcto y casos límite de cantidad/stock.
 
 from decimal import Decimal
 from django.contrib.auth.models import User
@@ -73,7 +73,7 @@ class PedidosTests(TestCase):
         self.assertEqual(self.plato.num_disponible, 3)
 
     def test_pedido_sinstock(self):
-        # compueba que si la cantidad es 0 o mayor que el número de platos disponibles, no se guarda el pedido.
+        # Comprueba que si la cantidad es mayor que el número de platos disponibles, no se guarda el pedido.
         self.client.force_login(self.user_uno)
         respuesta = self.client.post(
             reverse("pedidos:hacer_pedido", args=[self.plato.id]),
@@ -83,4 +83,21 @@ class PedidosTests(TestCase):
         self.assertEqual(Pedido.objects.count(), 0)
         self.plato.refresh_from_db()
         self.assertEqual(self.plato.num_disponible, 5)
-        self.assertIn(respuesta.status_code, [200, 302])
+        self.assertRedirects(respuesta, reverse("catalogo:menus_disponibles"))
+
+    def test_pedido_cantidades_invalidas(self):
+        # Riesgo: que una cantidad 0, negativa o que no es un número cree un pedido
+        # o modifique el stock (con -5, sin validar, el stock subiría de 5 a 10).
+        self.client.force_login(self.user_uno)
+
+        for cantidad in ["0", "-5", "abc"]:
+            with self.subTest(cantidad=cantidad):
+                respuesta = self.client.post(
+                    reverse("pedidos:hacer_pedido", args=[self.plato.id]),
+                    {"cantidad": cantidad},
+                )
+
+                self.assertRedirects(respuesta, reverse("catalogo:menus_disponibles"))
+                self.assertEqual(Pedido.objects.count(), 0)
+                self.plato.refresh_from_db()
+                self.assertEqual(self.plato.num_disponible, 5)
