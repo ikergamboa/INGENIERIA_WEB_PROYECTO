@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Resumen del pedido #{{ pedido.id }}</h2>
+
+  <div class="detalle-pedido{% if pedido.plato.imagen %} detalle-pedido-con-imagen{% endif %}">
+    <dl>
+    <dt>Fecha del pedido</dt>
+    <dd>{{ pedido.fecha_creacion|date:"d/m/Y" }}</dd>
+
+    <dt>Plato</dt>
+    <dd>
+      {% if pedido.plato %}
+        {{ pedido.plato.nombre }}
+      {% else %}
+        Plato descatalogado
+      {% endif %}
+    </dd>
+
+    {% if pedido.plato %}
+      {% if pedido.plato.descripcion %}
+        <dt>Descripción</dt>
+        <dd>{{ pedido.plato.descripcion }}</dd>
+      {% endif %}
+      <dt>Categoría</dt>
+      <dd>{{ pedido.plato.get_categoria_display }}</dd>
+    {% endif %}
+
+    <dt>Cantidad</dt>
+    <dd>{{ pedido.cantidad }} ud/s</dd>
+    </dl>
+
+    {% if pedido.plato.imagen %}
+      <img
+        src="{{ pedido.plato.imagen.url }}"
+        alt="{{ pedido.plato.nombre }}"
+        class="detalle-pedido-imagen"
+      >
+    {% endif %}
+  </div>
+
+  <a href="{% url 'pedidos:mis_pedidos' %}">Volver a mis pedidos</a>
+{% endblock %}

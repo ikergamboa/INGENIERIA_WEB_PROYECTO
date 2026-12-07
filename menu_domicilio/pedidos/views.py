@@ -14,6 +14,16 @@ def mis_pedidos(request):
     return render(request, 'Pedidos/mis_pedidos.html', {'pedidos': pedidos})
 
 @login_required
+def detalle_pedido(request, pedido_id):
+    pedido = get_object_or_404(
+        Pedido.objects.select_related('plato'),
+        pk=pedido_id,
+        cliente__usuario=request.user,
+    )
+    return render(request, 'Pedidos/detalle_pedido.html', {'pedido': pedido})
+
+
+@login_required
 def hacer_pedido(request, plato_id):
     if request.method == 'POST':
         # Comprobar si el usuario actual tiene un perfil de cliente asociado

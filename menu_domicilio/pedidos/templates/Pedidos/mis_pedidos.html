@@ -4,10 +4,13 @@
   <h2>Mis Pedidos</h2>
 
   {% if pedidos %}
-    <ul>
+    <ul class="lista-pedidos">
       {% for pedido in pedidos %}
         <li>
+          <form action="{% url 'pedidos:detalle_pedido' pedido.id %}" method="get">
+          <button type="submit" class="pedido-tarjeta" aria-label="Ver resumen del pedido #{{ pedido.id }}">
           <strong>Pedido #{{ pedido.id }}</strong>
+          <strong>Fecha:</strong> {{ pedido.fecha_creacion|date:"d/m/Y" }}
           <strong>Plato:</strong> 
           {% if pedido.plato %}
             {{ pedido.plato.nombre }} 
@@ -15,6 +18,8 @@
             Plato descatalogado 
           {% endif %}
           ({{ pedido.cantidad }} ud/s) 
+          </button>
+          </form>
         </li>
       {% endfor %}
     </ul>

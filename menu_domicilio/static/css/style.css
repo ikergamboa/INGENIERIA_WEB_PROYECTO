@@ -118,6 +118,41 @@ main > ul > li {
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
 
+.lista-pedidos > li {
+    padding: 0;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+.lista-pedidos form {
+    margin: 0;
+}
+
+.pedido-tarjeta {
+    display: block;
+    width: 100%;
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #2563eb;
+    border-radius: 10px;
+    background: #ffffff;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.pedido-tarjeta:hover {
+    background: #f1f5f9;
+    border-color: #2563eb;
+}
+
+.pedido-tarjeta:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 3px;
+}
+
 main > ul > li + hr {
     display: none;
 }
@@ -389,4 +424,38 @@ button:hover,
     padding: 1.5rem;
     text-align: center;
     color: #475569;
+}
+
+/* Resumen del pedido */
+.detalle-pedido {
+    display: grid;
+    gap: 2rem;
+    align-items: start;
+    margin-bottom: 1.5rem;
+}
+
+.detalle-pedido-con-imagen {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+}
+
+.detalle-pedido dt {
+    font-weight: 600;
+}
+
+.detalle-pedido dd {
+    margin-bottom: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.detalle-pedido-imagen {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+    .detalle-pedido-con-imagen {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
