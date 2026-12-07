@@ -34,6 +34,7 @@
 
   <ul class="carta">
     {% for plato in seccion.platos %}
+      {% if plato.num_disponible > 0 %}
       <li class="plato">
 
         <div class="plato-foto">
@@ -43,16 +44,12 @@
 
           <span class="plato-etiqueta">{{ plato.get_categoria_display }}</span>
 
-          {% if plato.num_disponible > 0 %}
-            {% if user.is_authenticated %}
+          {% if user.is_authenticated %}
               <form method="POST" action="{% url 'pedidos:hacer_pedido' plato.id %}" class="plato-pedir">
                 {% csrf_token %}
                 <input type="number" name="cantidad" value="1" min="1" max="{{ plato.num_disponible }}">
                 <input type="submit" value="+">
               </form>
-            {% endif %}
-          {% else %}
-            <span class="plato-agotado">Agotado</span>
           {% endif %}
         </div>
 
@@ -63,11 +60,12 @@
           <span class="plato-precio">{{ plato.precio }} €</span>
         </div>
 
-        {% if plato.num_disponible > 0 and not user.is_authenticated %}
+        {% if not user.is_authenticated %}
           <p><small><a href="{% url 'gestion:login' %}">Inicia sesión</a> para pedir.</small></p>
         {% endif %}
 
       </li>
+      {% endif %}
     {% empty %}
       <li class="seccion-vacia">Próximamente</li>
     {% endfor %}

@@ -23,10 +23,11 @@ class MenusDisponiblesView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        platos = context['platos']
         context['secciones'] = [
-            {'titulo': 'Primeros', 'clave': 'PRIMERO', 'platos': Plato.objects.filter(categoria='PRIMERO')},
-            {'titulo': 'Segundos', 'clave': 'SEGUNDO', 'platos': Plato.objects.filter(categoria='SEGUNDO')},
-            {'titulo': 'Postres',  'clave': 'POSTRE',  'platos': Plato.objects.filter(categoria='POSTRE')},
-            {'titulo': 'Bebidas',  'clave': 'BEBIDA',  'platos': Plato.objects.filter(categoria='BEBIDA')},
+            {'titulo': 'Primeros', 'clave': 'PRIMERO', 'platos': platos.filter(categoria='PRIMERO')},
+            {'titulo': 'Segundos', 'clave': 'SEGUNDO', 'platos': platos.filter(categoria='SEGUNDO')},
+            {'titulo': 'Postres',  'clave': 'POSTRE',  'platos': platos.filter(categoria='POSTRE')},
+            {'titulo': 'Bebidas',  'clave': 'BEBIDA',  'platos': platos.filter(categoria='BEBIDA')},
         ]
         return context

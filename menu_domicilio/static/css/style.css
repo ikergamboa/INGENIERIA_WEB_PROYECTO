@@ -426,7 +426,6 @@ button:hover,
     color: #475569;
 }
 
-/* Resumen del pedido */
 .detalle-pedido {
     display: grid;
     gap: 2rem;
