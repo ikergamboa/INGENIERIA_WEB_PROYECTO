@@ -1,15 +1,18 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.models import User
-from django.http import HttpResponse
+import json
+
+from django.http import HttpResponse, JsonResponse
+from django.views.decorators.http import require_http_methods
 from pedidos.models import Cliente
 from catalogo.models import Plato
 from .forms import RegistroForm
 from django.contrib.auth import authenticate, login, logout
 from .forms import LoginForm, MenuDiaForm
-from django.db.models import Count
+from django.db.models import Sum
 from django.utils import timezone
 from catalogo.models import MenuDia
-from pedidos.models import PedidoMenu
+from pedidos.models import PedidoMenu, LineaPedidoMenu
 from django.contrib.admin.views.decorators import staff_member_required
 from catalogo.forms import PlatoForm
 
@@ -68,10 +71,10 @@ def iniciar_sesion(request):
             if user is not None:
                 # Si el usuario existe y la contraseña es correcta, iniciamos sesión
                 login(request, user)
-                # La cocina va a su panel y los clientes a empezar su pedido
+                # La cocina va a su panel y los clientes a la página de inicio
                 if user.is_staff:
                     return redirect('gestion:panel_cocina')
-                return redirect('catalogo:empieza')
+                return redirect('inicio')
             else:
                 # Si falla, podemos añadir un error general al formulario
                 form.add_error(None, "Usuario o contraseña incorrectos")
@@ -167,7 +170,7 @@ def borrar_menu(request, menu_id):
 @staff_member_required
 def pedidos_cocina(request):
     # Sin datos del cliente: solo el día, el combo y los platos
-    pedidos = PedidoMenu.objects.select_related('primero', 'segundo', 'postre').order_by('-fecha_entrega', 'id')
+    pedidos = PedidoMenu.objects.prefetch_related('lineas__plato').order_by('-fecha_entrega', 'id')
     return render(request, 'gestion/pedidos.html', {'pedidos': pedidos})
 
 @staff_member_required
@@ -175,11 +178,11 @@ def cuadro_mando(request):
     hoy = timezone.localdate()
     pedidos = PedidoMenu.objects.all()
 
-    # Veces que se ha pedido cada plato (sumando primero, segundo y postre)
+    # Unidades pedidas de cada plato (sumando las cantidades de todas las líneas)
     conteo = {}
-    for campo in ['primero', 'segundo', 'postre']:
-        for fila in pedidos.exclude(**{campo: None}).values(campo).annotate(n=Count('id')):
-            conteo[fila[campo]] = conteo.get(fila[campo], 0) + fila['n']
+    for fila in (LineaPedidoMenu.objects.exclude(plato=None)
+                 .values('plato').annotate(n=Sum('cantidad'))):
+        conteo[fila['plato']] = fila['n']
 
     ranking = []
     for plato in Plato.objects.filter(pk__in=conteo.keys()):
@@ -191,8 +194,8 @@ def cuadro_mando(request):
 
     # Cuántas veces se ha pedido cada combo
     conteo_combos = {}
-    for c in pedidos.values('primero', 'segundo', 'postre'):
-        nombre = PedidoMenu.nombre_combo(c['primero'], c['segundo'], c['postre']) or 'Otro'
+    for pedido in pedidos.prefetch_related('lineas__plato'):
+        nombre = pedido.combo
         conteo_combos[nombre] = conteo_combos.get(nombre, 0) + 1
 
     return render(request, 'gestion/cuadro_mando.html', {
@@ -204,3 +207,53 @@ def cuadro_mando(request):
         'combos': sorted(conteo_combos.items(), key=lambda x: x[1], reverse=True),
         'menus_proximos': MenuDia.objects.filter(fecha__gte=hoy).count(),
     })
+
+
+# ---------- AJAX del Panel de Cocina (respuestas en JSON) ----------
+# El JavaScript del panel (static/js/panel_cocina.js) llama a estas vistas con fetch(),
+# envía los datos en JSON y actualiza la tabla con la respuesta sin recargar la página.
+
+def _solo_cocina_json(vista):
+    # Igual que @staff_member_required, pero responde con JSON en vez de redirigir al login
+    def envoltura(request, *args, **kwargs):
+        if not (request.user.is_authenticated and request.user.is_staff):
+            return JsonResponse({'ok': False, 'error': 'No tienes permiso para hacer esto.'}, status=403)
+        return vista(request, *args, **kwargs)
+    return envoltura
+
+
+@_solo_cocina_json
+@require_http_methods(['PATCH'])
+def api_stock_plato(request, plato_id):
+    # Update: cambia el stock de un plato. Cuerpo JSON: {"cambio": 1} o {"cambio": -1}
+    plato = Plato.objects.filter(pk=plato_id).first()
+    if plato is None:
+        return JsonResponse({'ok': False, 'error': 'El plato no existe.'}, status=404)
+
+    try:
+        datos = json.loads(request.body)
+        cambio = int(datos.get('cambio'))
+    except (ValueError, TypeError, AttributeError):
+        return JsonResponse({'ok': False, 'error': 'Datos no válidos.'}, status=400)
+
+    if cambio not in (1, -1):
+        return JsonResponse({'ok': False, 'error': 'El cambio debe ser 1 o -1.'}, status=400)
+    if plato.num_disponible + cambio < 0:
+        return JsonResponse({'ok': False, 'error': 'El stock no puede ser negativo.'}, status=400)
+
+    plato.num_disponible += cambio
+    plato.save(update_fields=['num_disponible'])
+    return JsonResponse({'ok': True, 'id': plato.pk, 'num_disponible': plato.num_disponible})
+
+
+@_solo_cocina_json
+@require_http_methods(['DELETE'])
+def api_borrar_plato(request, plato_id):
+    # Delete: borra un plato y devuelve su id para quitar la fila de la tabla
+    plato = Plato.objects.filter(pk=plato_id).first()
+    if plato is None:
+        return JsonResponse({'ok': False, 'error': 'El plato no existe.'}, status=404)
+
+    nombre = plato.nombre
+    plato.delete()
+    return JsonResponse({'ok': True, 'id': plato_id, 'mensaje': f'Plato "{nombre}" eliminado.'})

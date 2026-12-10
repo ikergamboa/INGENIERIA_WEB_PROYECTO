@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.views.generic import ListView
 
 from .models import Plato, MenuDia
+from pedidos.models import PedidoMenu
 
 MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
          'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -93,7 +94,7 @@ def empieza(request):
 
 
 def menu_dia(request, anio, mes, dia):
-    # Menú de un día: 3 primeros, 3 segundos y 3 postres para elegir un combo
+    # Menú de un día: el cliente elige los platos y bebidas que quiera y cuántos de cada uno
     if request.user.is_staff:
         return redirect('gestion:panel_cocina')
 
@@ -106,11 +107,15 @@ def menu_dia(request, anio, mes, dia):
         return redirect('catalogo:empieza')
 
     menu = get_object_or_404(MenuDia, fecha=fecha)
-    secciones = [
-        {'titulo': 'Primeros', 'campo': 'primero', 'sin': 'Sin primero', 'platos': menu.platos_de('PRIMERO')},
-        {'titulo': 'Segundos', 'campo': 'segundo', 'sin': 'Sin segundo', 'platos': menu.platos_de('SEGUNDO')},
-        {'titulo': 'Postres', 'campo': 'postre', 'sin': 'Sin postre', 'platos': menu.platos_de('POSTRE')},
-    ]
+    secciones = []
+    for titulo, categoria, sin in [('Primeros', 'PRIMERO', 'Sin primero'), ('Segundos', 'SEGUNDO', 'Sin segundo'),
+                                   ('Postres', 'POSTRE', 'Sin postre'), ('Bebidas', 'BEBIDA', 'Sin bebida')]:
+        platos = list(menu.platos_de(categoria))
+        for plato in platos:
+            # No se pueden pedir más unidades de las que quedan ni más del máximo por plato
+            plato.max_pedido = min(plato.num_disponible, PedidoMenu.MAX_POR_PLATO)
+        secciones.append({'titulo': titulo, 'clave': categoria, 'sin': sin, 'platos': platos})
+
     return render(request, 'Catalogo/menu_dia.html', {
         'menu': menu,
         'secciones': secciones,

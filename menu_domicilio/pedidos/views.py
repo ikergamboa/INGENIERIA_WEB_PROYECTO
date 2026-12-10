@@ -6,7 +6,7 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Pedido, PedidoMenu
+from .models import Pedido, PedidoMenu, LineaPedidoMenu
 from catalogo.models import Plato, MenuDia
 
 @login_required
@@ -20,7 +20,7 @@ def mis_pedidos(request):
 
     # Menús pedidos, ordenados por día de entrega (la plantilla los agrupa por día con regroup)
     menus = (PedidoMenu.objects.filter(cliente=cliente_actual)
-             .select_related('primero', 'segundo', 'postre'))
+             .prefetch_related('lineas__plato'))
 
     # Pedidos antiguos de platos sueltos (antes de existir los menús)
     pedidos = Pedido.objects.filter(cliente=cliente_actual)
@@ -74,7 +74,7 @@ def hacer_pedido(request, plato_id):
 def detalle_menu(request, menu_id):
     # Resumen de un menú pedido (solo si es del cliente que ha iniciado sesión)
     menu = get_object_or_404(
-        PedidoMenu.objects.select_related('primero', 'segundo', 'postre'),
+        PedidoMenu.objects.prefetch_related('lineas__plato'),
         pk=menu_id,
         cliente__usuario=request.user,
     )
@@ -83,7 +83,8 @@ def detalle_menu(request, menu_id):
 
 @login_required
 def pedir_menu(request, anio, mes, dia):
-    # Recibe el combo elegido en el menú del día y crea el pedido
+    # Recibe los platos elegidos en el menú del día (con sus cantidades) y crea el pedido.
+    # El formulario manda un campo "cantidad_<id del plato>" por cada plato del menú.
     url_dia = reverse('catalogo:menu_dia', args=[anio, mes, dia])
 
     if request.method != 'POST' or request.user.is_staff or not hasattr(request.user, 'cliente'):
@@ -98,33 +99,37 @@ def pedir_menu(request, anio, mes, dia):
         return redirect('catalogo:empieza')
 
     menu = get_object_or_404(MenuDia, fecha=fecha)
+    ids_menu = set(menu.platos.values_list('pk', flat=True))
 
-    # Para cada categoría buscamos el plato elegido; tiene que ser de ese menú y de esa categoría
-    elegidos = {}
-    for campo, categoria in [('primero', 'PRIMERO'), ('segundo', 'SEGUNDO'), ('postre', 'POSTRE')]:
-        plato_id = request.POST.get(campo, '')
-        if plato_id:
-            try:
-                elegidos[campo] = menu.platos.get(pk=int(plato_id), categoria=categoria)
-            except (ValueError, Plato.DoesNotExist):
-                return redirect(url_dia + '?error=plato')
-        else:
-            elegidos[campo] = None
+    # Leemos las cantidades; cada plato tiene que ser de este menú
+    cantidades = {}
+    for nombre, valor in request.POST.items():
+        if not nombre.startswith('cantidad_'):
+            continue
+        try:
+            plato_id = int(nombre[len('cantidad_'):])
+            cantidad = int(valor or 0)
+        except ValueError:
+            return redirect(url_dia + '?error=plato')
+        if plato_id not in ids_menu or cantidad < 0 or cantidad > PedidoMenu.MAX_POR_PLATO:
+            return redirect(url_dia + '?error=plato')
+        if cantidad > 0:
+            cantidades[plato_id] = cantidad
 
-    # Solo se aceptan los combos permitidos
-    if not PedidoMenu.nombre_combo(elegidos['primero'], elegidos['segundo'], elegidos['postre']):
-        return redirect(url_dia + '?error=combo')
+    # Hay que pedir al menos un plato o bebida
+    if not cantidades:
+        return redirect(url_dia + '?error=vacio')
 
     with transaction.atomic():
-        platos = [p for p in elegidos.values() if p]
         # Volvemos a leer el stock bloqueando las filas para no vender más de lo que hay
-        bloqueados = Plato.objects.select_for_update().filter(pk__in=[p.pk for p in platos])
-        if any(p.num_disponible < 1 for p in bloqueados):
+        bloqueados = list(Plato.objects.select_for_update().filter(pk__in=cantidades.keys()))
+        if any(p.num_disponible < cantidades[p.pk] for p in bloqueados):
             return redirect(url_dia + '?error=stock')
-        for plato in bloqueados:
-            plato.num_disponible -= 1
-            plato.save()
 
-        nuevo = PedidoMenu.objects.create(cliente=request.user.cliente, fecha_entrega=fecha, **elegidos)
+        nuevo = PedidoMenu.objects.create(cliente=request.user.cliente, fecha_entrega=fecha)
+        for plato in bloqueados:
+            plato.num_disponible -= cantidades[plato.pk]
+            plato.save()
+            LineaPedidoMenu.objects.create(pedido=nuevo, plato=plato, cantidad=cantidades[plato.pk])
 
     return redirect('pedidos:detalle_menu', menu_id=nuevo.id)

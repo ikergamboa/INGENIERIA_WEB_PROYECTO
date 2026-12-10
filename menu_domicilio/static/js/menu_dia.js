@@ -1,63 +1,112 @@
-// Combos del menú del día (Catalogo/menu_dia.html)
+// Menú del día (Catalogo/menu_dia.html)
+// Se pulsa una tarjeta para seleccionarla o quitarla. Se pueden marcar varias de la misma categoría.
+// "Sin ..." deja la categoría vacía. Con + y − se piden varias unidades del mismo plato.
 
-// Combos permitidos: P = primero, S = segundo, Po = postre
-const COMBOS = {
-  'P+S+Po': 'Primero + Segundo + Postre',
-  'P+Po': 'Primero + Postre',
-  'P+S': 'Primero + Segundo',
-  'S+Po': 'Segundo + Postre',
-  'P': 'Primero',
-  'S': 'Segundo'
-};
+// Nombres de cada categoría en singular y plural, en el orden en que se muestran
+const CATEGORIAS = [
+  ['PRIMERO', 'Primero', 'Primeros'],
+  ['SEGUNDO', 'Segundo', 'Segundos'],
+  ['POSTRE', 'Postre', 'Postres'],
+  ['BEBIDA', 'Bebida', 'Bebidas']
+];
 
-// 1. Seleccionamos los radios, el texto del combo y el botón
-const opciones = document.querySelectorAll('#form-menu input[type="radio"]');
+const secciones = document.querySelectorAll('#form-menu .seccion');
 const textoCombo = document.querySelector('#combo-elegido');
 const botonMenu = document.querySelector('#boton-menu');
 
-// 2. Devuelve el plato marcado de una categoría (o null si se ha elegido "Sin ...")
-function elegido(campo) {
-  const marcado = document.querySelector('input[name="' + campo + '"]:checked');
-  if (marcado && marcado.value !== '') {
-    return marcado;
-  }
-  return null;
+// Cantidad elegida de un plato (0 = no seleccionado)
+function cantidad(tarjeta) {
+  return parseInt(tarjeta.querySelector('input').value, 10) || 0;
 }
 
-// 3. Cada vez que cambia algo, calculamos el combo y activamos o no el botón
-function actualizarCombo() {
-  const primero = elegido('primero');
-  const segundo = elegido('segundo');
-  const postre = elegido('postre');
+function maximo(tarjeta) {
+  return parseInt(tarjeta.querySelector('input').dataset.max, 10) || 0;
+}
 
-  const partes = [];
-  if (primero) partes.push('P');
-  if (segundo) partes.push('S');
-  if (postre) partes.push('Po');
-  const clave = partes.join('+');
+// Cambia la cantidad de un plato (entre 0 y su máximo) y repinta todo
+function ponerCantidad(tarjeta, valor) {
+  valor = Math.max(0, Math.min(valor, maximo(tarjeta)));
+  tarjeta.querySelector('input').value = valor;
+  actualizarPedido();
+}
 
-  // Marcamos visualmente la tarjeta elegida
-  opciones.forEach(opcion => {
-    opcion.closest('.opcion-menu').classList.toggle('seleccionado', opcion.checked);
+// Repinta las tarjetas, el resumen y el botón
+function actualizarPedido() {
+  const conteo = {};
+  let total = 0;
+  let unidades = 0;
+
+  secciones.forEach(seccion => {
+    const categoria = seccion.dataset.categoria;
+    let enSeccion = 0;
+
+    seccion.querySelectorAll('.opcion-menu.plato').forEach(tarjeta => {
+      const n = cantidad(tarjeta);
+      const selector = tarjeta.querySelector('.selector-cantidad');
+      tarjeta.classList.toggle('seleccionado', n > 0);
+      tarjeta.setAttribute('aria-checked', n > 0 ? 'true' : 'false');
+      selector.hidden = n === 0;
+      selector.querySelector('.cantidad-valor').textContent = n;
+      selector.querySelector('.cantidad-mas').disabled = n >= maximo(tarjeta);
+
+      if (n > 0) {
+        enSeccion += n;
+        total += n * parseFloat(tarjeta.querySelector('input').dataset.precio);
+      }
+    });
+
+    // "Sin ..." aparece marcado cuando no hay nada elegido en esa categoría
+    seccion.querySelector('.opcion-sin').classList.toggle('seleccionado', enSeccion === 0);
+    if (enSeccion) conteo[categoria] = enSeccion;
+    unidades += enSeccion;
   });
 
-  if (COMBOS[clave]) {
-    let total = 0;
-    [primero, segundo, postre].forEach(plato => {
-      if (plato) total += parseFloat(plato.dataset.precio);
+  if (unidades > 0) {
+    const partes = [];
+    CATEGORIAS.forEach(([clave, singular, plural]) => {
+      const n = conteo[clave];
+      if (n) partes.push(n + ' ' + (n === 1 ? singular : plural));
     });
-    textoCombo.textContent = 'Combo: ' + COMBOS[clave] + ' · Total: ' + total.toFixed(2) + ' €';
+    textoCombo.textContent = 'Tu menú: ' + partes.join(' + ') + ' · Total: ' + total.toFixed(2) + ' €';
     if (botonMenu) botonMenu.disabled = false;
   } else {
-    textoCombo.textContent = clave === 'Po'
-      ? 'El postre solo no es un combo: añade un primero o un segundo.'
-      : 'Elige al menos un primero o un segundo.';
+    textoCombo.textContent = 'Elige al menos un plato o una bebida.';
     if (botonMenu) botonMenu.disabled = true;
   }
 }
 
-opciones.forEach(opcion => {
-  opcion.addEventListener('change', actualizarCombo);
+// Permite usar las tarjetas también con el teclado (Enter o espacio)
+function alPulsar(elemento, accion) {
+  elemento.addEventListener('click', accion);
+  elemento.addEventListener('keydown', evento => {
+    if (evento.target === elemento && (evento.key === 'Enter' || evento.key === ' ')) {
+      evento.preventDefault();
+      accion(evento);
+    }
+  });
+}
+
+secciones.forEach(seccion => {
+  // "Sin ...": quita todos los platos de esa categoría
+  alPulsar(seccion.querySelector('.opcion-sin'), () => {
+    seccion.querySelectorAll('.opcion-menu.plato input').forEach(input => { input.value = 0; });
+    actualizarPedido();
+  });
+
+  seccion.querySelectorAll('.opcion-menu.plato').forEach(tarjeta => {
+    // Pulsar la tarjeta: la selecciona (1 unidad) o la quita
+    alPulsar(tarjeta, () => ponerCantidad(tarjeta, cantidad(tarjeta) > 0 ? 0 : 1));
+
+    // Botones + y − (sin que el clic llegue a la tarjeta)
+    tarjeta.querySelector('.cantidad-mas').addEventListener('click', evento => {
+      evento.stopPropagation();
+      ponerCantidad(tarjeta, cantidad(tarjeta) + 1);
+    });
+    tarjeta.querySelector('.cantidad-menos').addEventListener('click', evento => {
+      evento.stopPropagation();
+      ponerCantidad(tarjeta, cantidad(tarjeta) - 1);
+    });
+  });
 });
 
-actualizarCombo();
+actualizarPedido();

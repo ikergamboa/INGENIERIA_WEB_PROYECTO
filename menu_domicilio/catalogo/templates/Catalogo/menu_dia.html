@@ -6,35 +6,36 @@
 {% block content %}
   <h2>Menú del {{ menu.fecha|date:"d/m/Y" }}</h2>
   <p class="texto-ayuda">
-    Elige un combo: Primero + Segundo + Postre, Primero + Postre, Primero + Segundo,
-    Segundo + Postre, solo Primero o solo Segundo.
+    Pulsa los platos que quieras: puedes marcar varios de la misma categoría (por ejemplo, dos primeros)
+    o elegir "Sin ..." si no quieres nada de esa categoría. Con + y − pides más unidades del mismo plato.
   </p>
 
-  {% if error == 'combo' %}
-    <p class="aviso-error">Esa combinación no está permitida. Elige uno de los combos de arriba.</p>
+  {% if error == 'vacio' %}
+    <p class="aviso-error">Elige al menos un plato o una bebida.</p>
   {% elif error == 'stock' %}
-    <p class="aviso-error">Lo sentimos, alguno de los platos se ha agotado. Elige otro.</p>
+    <p class="aviso-error">Lo sentimos, no quedan suficientes unidades de alguno de los platos. Cambia tu elección.</p>
   {% elif error == 'plato' %}
-    <p class="aviso-error">El plato elegido no pertenece a este menú.</p>
+    <p class="aviso-error">Alguno de los platos elegidos no pertenece a este menú o la cantidad no es válida.</p>
   {% endif %}
 
   <form method="POST" action="{% url 'pedidos:pedir_menu' menu.fecha.year menu.fecha.month menu.fecha.day %}" id="form-menu">
     {% csrf_token %}
 
     {% for seccion in secciones %}
-      <section class="seccion">
+      <section class="seccion" data-categoria="{{ seccion.clave }}">
         <h3 class="seccion-titulo">{{ seccion.titulo }}</h3>
         <ul class="carta">
           <li>
-            <label class="opcion-menu opcion-sin">
-              <input type="radio" name="{{ seccion.campo }}" value="" checked>
+            <div class="opcion-menu opcion-sin seleccionado" role="button" tabindex="0">
               <span>{{ seccion.sin }}</span>
-            </label>
+            </div>
           </li>
           {% for plato in seccion.platos %}
             <li>
-              <label class="opcion-menu plato">
-                <input type="radio" name="{{ seccion.campo }}" value="{{ plato.id }}" data-precio="{{ plato.precio|stringformat:'s' }}">
+              <div class="opcion-menu plato" role="checkbox" aria-checked="false" tabindex="0"
+                   aria-label="{{ plato.nombre }}">
+                <input type="hidden" name="cantidad_{{ plato.id }}" value="0"
+                       data-max="{{ plato.max_pedido }}" data-precio="{{ plato.precio|stringformat:'s' }}">
                 <div class="plato-foto">
                   {% if plato.imagen %}
                     <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}" class="plato-imagen" loading="lazy">
@@ -45,7 +46,13 @@
                   <span class="pastilla">{{ plato.calorias }} kcal</span>
                   <span class="plato-precio">{{ plato.precio }} €</span>
                 </div>
-              </label>
+                <!-- Solo se ve cuando el plato está seleccionado: para pedir varias unidades del mismo -->
+                <div class="selector-cantidad" hidden>
+                  <button type="button" class="cantidad-menos" aria-label="Quitar uno">−</button>
+                  <span class="cantidad-valor">1</span>
+                  <button type="button" class="cantidad-mas" aria-label="Añadir otro">+</button>
+                </div>
+              </div>
             </li>
           {% endfor %}
         </ul>
@@ -53,9 +60,9 @@
     {% endfor %}
 
     <div class="barra-combo">
-      <p id="combo-elegido">Elige al menos un primero o un segundo.</p>
+      <p id="combo-elegido">Elige al menos un plato o una bebida.</p>
       {% if user.is_authenticated %}
-        <button type="submit" id="boton-menu" class="btn-grande" disabled>Menú Completo</button>
+        <button type="submit" id="boton-menu" class="btn-grande" disabled>Pedir ya</button>
       {% else %}
         <a href="{% url 'gestion:login' %}" class="btn btn-grande">Inicia sesión para pedir</a>
       {% endif %}
@@ -64,6 +71,6 @@
 
   <a href="{% url 'catalogo:empieza' %}">Volver al calendario</a>
 
-  <!-- JS de los combos: activa el botón "Menú Completo" solo con un combo válido -->
+  <!-- JS del menú: selección de platos, resumen del pedido y activa "Pedir ya" cuando hay algo elegido -->
   <script src="{% static 'js/menu_dia.js' %}"></script>
 {% endblock %}

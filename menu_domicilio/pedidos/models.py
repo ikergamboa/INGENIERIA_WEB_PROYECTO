@@ -23,48 +23,88 @@ class Pedido(models.Model):
 
 
 class PedidoMenu(models.Model):
-    # Pedido de un menú para un día: primero, segundo y/o postre (según el combo elegido)
+    # Pedido de un menú para un día. El cliente elige libremente los platos y cuántos de cada
+    # (por ejemplo, dos primeros y una bebida). Cada plato elegido es una LineaPedidoMenu.
 
-    # Combos permitidos: (primero, segundo, postre)
-    COMBOS = {
-        (True, True, True): 'Primero + Segundo + Postre',
-        (True, False, True): 'Primero + Postre',
-        (True, True, False): 'Primero + Segundo',
-        (False, True, True): 'Segundo + Postre',
-        (True, False, False): 'Primero',
-        (False, True, False): 'Segundo',
-    }
+    # Orden y nombres (singular, plural) de las categorías para describir el combo
+    CATEGORIAS = [
+        ('PRIMERO', 'Primero', 'Primeros'),
+        ('SEGUNDO', 'Segundo', 'Segundos'),
+        ('POSTRE', 'Postre', 'Postres'),
+        ('BEBIDA', 'Bebida', 'Bebidas'),
+    ]
+    # Máximo de unidades de un mismo plato en un pedido
+    MAX_POR_PLATO = 10
 
     cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
     fecha_entrega = models.DateField(verbose_name="Fecha de entrega")
-    primero = models.ForeignKey(Plato, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
-    segundo = models.ForeignKey(Plato, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
-    postre = models.ForeignKey(Plato, on_delete=models.SET_NULL, null=True, blank=True, related_name='+')
     fecha_creacion = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['fecha_entrega', 'fecha_creacion']
 
     @classmethod
-    def nombre_combo(cls, primero, segundo, postre):
-        # Devuelve el nombre del combo o None si la combinación no está permitida
-        return cls.COMBOS.get((bool(primero), bool(segundo), bool(postre)))
+    def describir_combo(cls, conteo):
+        # conteo: {'PRIMERO': 2, 'BEBIDA': 1, ...} -> "2 Primeros + 1 Bebida"
+        partes = []
+        for clave, singular, plural in cls.CATEGORIAS:
+            n = conteo.get(clave, 0)
+            if n:
+                partes.append(f"{n} {singular if n == 1 else plural}")
+        return ' + '.join(partes) or 'Menú vacío'
+
+    @property
+    def lineas_ordenadas(self):
+        # Líneas ordenadas por categoría (primeros, segundos, postres, bebidas)
+        orden = {clave: i for i, (clave, _, _) in enumerate(self.CATEGORIAS)}
+        return sorted(
+            self.lineas.all(),
+            key=lambda l: (orden.get(l.plato.categoria, 99) if l.plato else 100, l.pk),
+        )
 
     @property
     def combo(self):
-        return self.nombre_combo(self.primero_id, self.segundo_id, self.postre_id) or 'Menú'
+        conteo = {}
+        for linea in self.lineas.all():
+            if linea.plato:
+                clave = linea.plato.categoria
+                conteo[clave] = conteo.get(clave, 0) + linea.cantidad
+        return self.describir_combo(conteo)
 
     @property
     def platos(self):
-        return [p for p in (self.primero, self.segundo, self.postre) if p]
+        # Platos del pedido (uno por línea, sin repetir)
+        return [l.plato for l in self.lineas_ordenadas if l.plato]
+
+    @property
+    def unidades(self):
+        return sum(l.cantidad for l in self.lineas.all())
 
     @property
     def total(self):
-        return sum(p.precio for p in self.platos)
+        return sum(l.subtotal for l in self.lineas.all())
 
     @property
     def calorias(self):
-        return sum(p.calorias for p in self.platos)
+        return sum(l.plato.calorias * l.cantidad for l in self.lineas.all() if l.plato)
 
     def __str__(self):
         return f"Menú {self.id} - {self.fecha_entrega:%d/%m/%Y}"
+
+
+class LineaPedidoMenu(models.Model):
+    # Un plato dentro de un pedido de menú y cuántas unidades se han pedido
+    pedido = models.ForeignKey(PedidoMenu, on_delete=models.CASCADE, related_name='lineas')
+    plato = models.ForeignKey(Plato, on_delete=models.SET_NULL, null=True, related_name='+')
+    cantidad = models.PositiveIntegerField(default=1, verbose_name="Cantidad")
+
+    class Meta:
+        ordering = ['pk']
+
+    @property
+    def subtotal(self):
+        return self.plato.precio * self.cantidad if self.plato else 0
+
+    def __str__(self):
+        nombre = self.plato.nombre if self.plato else 'Plato descatalogado'
+        return f"{self.cantidad} x {nombre}"

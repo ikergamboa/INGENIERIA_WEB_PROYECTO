@@ -13,18 +13,20 @@
   </dl>
 
   <ul class="resumen-platos">
-    {% for plato in menu.platos %}
-      <li>
-        {% if plato.imagen %}
-          <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}">
-        {% endif %}
-        <div>
-          <span class="pastilla">{{ plato.get_categoria_display }}</span>
-          <p class="plato-nombre">{{ plato.nombre }}</p>
-          <small>{{ plato.calorias }} kcal</small>
-        </div>
-        <span class="plato-precio">{{ plato.precio }} €</span>
-      </li>
+    {% for linea in menu.lineas_ordenadas %}
+      {% if linea.plato %}
+        <li>
+          {% if linea.plato.imagen %}
+            <img src="{{ linea.plato.imagen.url }}" alt="{{ linea.plato.nombre }}">
+          {% endif %}
+          <div>
+            <span class="pastilla">{{ linea.plato.get_categoria_display }}</span>
+            <p class="plato-nombre">{{ linea.cantidad }} × {{ linea.plato.nombre }}</p>
+            <small>{{ linea.plato.calorias }} kcal/ud · {{ linea.plato.precio }} €/ud</small>
+          </div>
+          <span class="plato-precio">{{ linea.subtotal }} €</span>
+        </li>
+      {% endif %}
     {% empty %}
       <li>Los platos de este menú ya no están en la carta.</li>
     {% endfor %}

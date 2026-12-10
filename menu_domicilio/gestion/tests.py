@@ -57,8 +57,8 @@ class GestionTests(TestCase):
             reverse("gestion:login"),
             {"username": "cliente_test", "password": self.password},
         )
-        # Tras el login el cliente va a "Empieza" (calendario de menús)
-        self.assertRedirects(resp_login, reverse("catalogo:empieza"))
+        # Tras el login el cliente va a la página de inicio
+        self.assertRedirects(resp_login, reverse("inicio"))
 
         resp_logout = self.client.get(reverse("gestion:logout"))
         self.assertRedirects(resp_logout, reverse("gestion:login"))
@@ -152,3 +152,49 @@ class GestionTests(TestCase):
         self.assertEqual(respuesta.status_code, 200)
         self.assertIn("imagen", respuesta.context["form"].errors)
         self.assertFalse(Plato.objects.filter(nombre="Plato sin foto").exists())
+
+    # ---------- AJAX del panel de cocina ----------
+
+    def test_ajax_cambiar_stock(self):
+        self.client.force_login(self.staff_user)
+        url = reverse("gestion:api_stock_plato", args=[self.plato.pk])
+        stock_inicial = self.plato.num_disponible
+
+        respuesta = self.client.patch(url, data='{"cambio": 1}', content_type="application/json")
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.json(), {"ok": True, "id": self.plato.pk, "num_disponible": stock_inicial + 1})
+        self.plato.refresh_from_db()
+        self.assertEqual(self.plato.num_disponible, stock_inicial + 1)
+
+    def test_ajax_stock_no_negativo_y_datos_malos(self):
+        self.client.force_login(self.staff_user)
+        self.plato.num_disponible = 0
+        self.plato.save()
+        url = reverse("gestion:api_stock_plato", args=[self.plato.pk])
+
+        self.assertEqual(self.client.patch(url, data='{"cambio": -1}', content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.patch(url, data='{"cambio": 5}', content_type="application/json").status_code, 400)
+        self.assertEqual(self.client.patch(url, data='no es json', content_type="application/json").status_code, 400)
+        self.plato.refresh_from_db()
+        self.assertEqual(self.plato.num_disponible, 0)
+
+    def test_ajax_borrar_plato(self):
+        self.client.force_login(self.staff_user)
+        respuesta = self.client.delete(reverse("gestion:api_borrar_plato", args=[self.plato.pk]))
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertTrue(respuesta.json()["ok"])
+        self.assertFalse(Plato.objects.filter(pk=self.plato.pk).exists())
+
+    def test_ajax_solo_cocina(self):
+        # Un cliente (o alguien sin sesión) recibe 403 en JSON y no cambia nada
+        self.client.force_login(self.cliente_user)
+        respuesta = self.client.delete(reverse("gestion:api_borrar_plato", args=[self.plato.pk]))
+        self.assertEqual(respuesta.status_code, 403)
+        self.assertFalse(respuesta.json()["ok"])
+        self.assertTrue(Plato.objects.filter(pk=self.plato.pk).exists())
+
+    def test_ajax_metodo_incorrecto(self):
+        self.client.force_login(self.staff_user)
+        respuesta = self.client.get(reverse("gestion:api_borrar_plato", args=[self.plato.pk]))
+        self.assertEqual(respuesta.status_code, 405)
+        self.assertTrue(Plato.objects.filter(pk=self.plato.pk).exists())

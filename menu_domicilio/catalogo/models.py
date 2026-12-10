@@ -28,7 +28,7 @@ class Plato(models.Model):
         return f"{self.nombre}"
 
 class MenuDia(models.Model):
-    # Menú de un día concreto: la cocina elige hasta 3 primeros, 3 segundos y 3 postres
+    # Menú de un día concreto: la cocina elige hasta 3 primeros, 3 segundos, 3 postres y 3 bebidas
     MAX_POR_CATEGORIA = 3
 
     fecha = models.DateField(unique=True, verbose_name="Fecha")

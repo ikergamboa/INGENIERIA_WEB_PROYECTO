@@ -16,7 +16,7 @@
                 <button type="submit" class="pedido-tarjeta" aria-label="Ver resumen del menú #{{ menu.id }}">
                   <strong>{{ menu.combo }}</strong>
                   <span class="pedido-platos">
-                    {% for plato in menu.platos %}{{ plato.nombre }}{% if not forloop.last %} · {% endif %}{% endfor %}
+                    {% for linea in menu.lineas_ordenadas %}{% if linea.plato %}{% if linea.cantidad > 1 %}{{ linea.cantidad }}× {% endif %}{{ linea.plato.nombre }}{% else %}Plato descatalogado{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
                   </span>
                 </button>
               </form>

@@ -1,10 +1,17 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block content %}
   <h2>Panel de Cocina (Administración)</h2>
   {% include 'gestion/_subnav.html' %}
   <a href="{% url 'gestion:crear_plato' %}" class="btn">+ Añadir Nuevo Plato</a>
-  <table class="tabla-panel">
+
+  <!-- Token CSRF que el JavaScript envía en la cabecera X-CSRFToken de las peticiones AJAX -->
+  {% csrf_token %}
+  <!-- Aquí el JavaScript escribe el resultado de cada operación (aria-live lo lee el lector de pantalla) -->
+  <p id="mensaje-panel" class="mensaje-panel oculto" aria-live="polite"></p>
+
+  <table class="tabla-panel" id="tabla-platos">
     <tr>
       <th>Nombre</th>
       <th>Categoría</th>
@@ -12,15 +19,30 @@
       <th>Acciones</th>
     </tr>
     {% for plato in platos %}
-      <tr>
+      <tr data-id="{{ plato.id }}" data-nombre="{{ plato.nombre }}"
+          data-url-stock="{% url 'gestion:api_stock_plato' plato.id %}"
+          data-url-borrar="{% url 'gestion:api_borrar_plato' plato.id %}">
         <td>{{ plato.nombre }}</td>
         <td><span class="pastilla">{{ plato.categoria }}</span></td>
-        <td>{{ plato.num_disponible }}</td>
+        <td>
+          <div class="stock-ajax">
+            <button type="button" class="stock-menos" aria-label="Quitar una unidad de {{ plato.nombre }}"
+                    {% if plato.num_disponible == 0 %}disabled{% endif %}>−</button>
+            <span class="stock-valor">{{ plato.num_disponible }}</span>
+            <button type="button" class="stock-mas" aria-label="Añadir una unidad de {{ plato.nombre }}">+</button>
+          </div>
+        </td>
         <td>
           <a href="{% url 'gestion:editar_plato' plato.id %}" class="accion">Editar</a>
+          <!-- Sin JavaScript el enlace lleva a la página de confirmación; con JavaScript se borra por AJAX -->
           <a href="{% url 'gestion:borrar_plato' plato.id %}" class="accion accion-borrar">Borrar</a>
         </td>
       </tr>
     {% endfor %}
+    <tr id="fila-vacia" {% if platos %}class="oculto"{% endif %}>
+      <td colspan="4">No hay platos. Añade el primero con el botón de arriba.</td>
+    </tr>
   </table>
+
+  <script src="{% static 'js/panel_cocina.js' %}"></script>
 {% endblock %}

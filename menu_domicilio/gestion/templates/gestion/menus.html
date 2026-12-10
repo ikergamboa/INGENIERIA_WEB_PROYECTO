@@ -12,6 +12,7 @@
       <th>Primeros</th>
       <th>Segundos</th>
       <th>Postres</th>
+      <th>Bebidas</th>
       <th>Acciones</th>
     </tr>
     {% for menu in proximos %}
@@ -20,13 +21,14 @@
         <td>{% for plato in menu.platos.all %}{% if plato.categoria == 'PRIMERO' %}<span class="plato-menu">{{ plato.nombre }}</span>{% endif %}{% endfor %}</td>
         <td>{% for plato in menu.platos.all %}{% if plato.categoria == 'SEGUNDO' %}<span class="plato-menu">{{ plato.nombre }}</span>{% endif %}{% endfor %}</td>
         <td>{% for plato in menu.platos.all %}{% if plato.categoria == 'POSTRE' %}<span class="plato-menu">{{ plato.nombre }}</span>{% endif %}{% endfor %}</td>
+        <td>{% for plato in menu.platos.all %}{% if plato.categoria == 'BEBIDA' %}<span class="plato-menu">{{ plato.nombre }}</span>{% endif %}{% endfor %}</td>
         <td>
           <a href="{% url 'gestion:editar_menu' menu.id %}" class="accion">Editar</a>
           <a href="{% url 'gestion:borrar_menu' menu.id %}" class="accion accion-borrar">Borrar</a>
         </td>
       </tr>
     {% empty %}
-      <tr><td colspan="5">No hay menús programados. Crea el primero con el botón de arriba.</td></tr>
+      <tr><td colspan="6">No hay menús programados. Crea el primero con el botón de arriba.</td></tr>
     {% endfor %}
   </table>
 

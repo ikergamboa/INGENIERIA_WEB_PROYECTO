@@ -1,0 +1,49 @@
+ENTREGA E4 - Menú a Domicilio
+=============================
+
+1. MÉTODOS CRUD
+---------------
+Además de Read (carta, menús del día, Mis Pedidos...), están implementadas las otras tres
+operaciones desde la propia web (Panel de Cocina, usuario con is_staff):
+
+- Create: "Añadir Nuevo Plato" y "Nuevo menú del día" (formularios PlatoForm y MenuDiaForm).
+          Los clientes también crean pedidos desde el menú del día ("Pedir ya").
+- Update: "Editar" plato y "Editar" menú del día (formularios). Además, el stock de cada
+          plato se cambia con los botones + / − del panel mediante AJAX (ver punto 2).
+- Delete: "Borrar" plato (por AJAX desde el panel, ver punto 2) y "Borrar" menú del día.
+
+
+2. OPCIÓN DE JAVASCRIPT ELEGIDA: OPCIÓN 2 - INTERACCIÓN ENRIQUECIDA CON AJAX
+---------------------------------------------------------------------------
+Dónde:   Panel de Cocina  ->  /gestion/cocina/   (iniciar sesión con un usuario de cocina)
+Ficheros:
+  - menu_domicilio/static/js/panel_cocina.js            (JavaScript con fetch)
+  - menu_domicilio/gestion/views.py                     (vistas api_stock_plato y api_borrar_plato)
+  - menu_domicilio/gestion/urls.py                      (rutas cocina/api/...)
+  - menu_domicilio/gestion/templates/gestion/panel_cocina.html
+  - menu_domicilio/gestion/tests.py                     (tests de las peticiones AJAX)
+
+Funcionamiento:
+  a) Update del stock: al pulsar + o − junto al stock de un plato, el navegador envía con fetch()
+     una petición PATCH a /gestion/cocina/api/platos/<id>/stock/ con el cuerpo JSON
+     {"cambio": 1} o {"cambio": -1}. El servidor valida los datos (no deja stock negativo),
+     guarda el cambio y responde en JSON: {"ok": true, "id": ..., "num_disponible": ...}.
+     El JavaScript escribe el nuevo stock en la tabla, con un pequeño destello, y un mensaje.
+
+  b) Delete de un plato: al pulsar "Borrar" se pide confirmación y se envía una petición DELETE
+     a /gestion/cocina/api/platos/<id>/. El servidor borra el plato y responde en JSON
+     {"ok": true, "id": ..., "mensaje": ...}. El JavaScript quita la fila de la tabla con un efecto
+     de fundido.
+
+  En ambos casos la página NO se recarga. Las peticiones llevan el token CSRF en la cabecera
+  X-CSRFToken. Si hay un error (sin permisos, datos no válidos...), el servidor devuelve un
+  código 400/403/404 con {"ok": false, "error": "..."} y se muestra el mensaje en rojo.
+  Si el navegador no tiene JavaScript, el enlace "Borrar" sigue llevando a la página de
+  confirmación de siempre.
+
+
+3. OTRO JAVASCRIPT DEL PROYECTO (sin AJAX)
+------------------------------------------
+- static/js/filtro.js: en la Carta, filtro de platos por categoría y buscador mientras se escribe.
+- static/js/menu_dia.js: en el menú del día, selección de platos (varios por categoría,
+  opción "Sin ..."), cantidades con + / −, resumen con el total y activación del botón "Pedir ya".

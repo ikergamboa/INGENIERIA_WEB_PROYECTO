@@ -13,17 +13,15 @@
       <tr>
         <th>Nº</th>
         <th>Combo</th>
-        <th>Primero</th>
-        <th>Segundo</th>
-        <th>Postre</th>
+        <th>Platos</th>
+        <th>Unidades</th>
       </tr>
       {% for pedido in dia.list %}
         <tr>
           <td>{{ forloop.counter }}</td>
           <td>{{ pedido.combo }}</td>
-          <td>{{ pedido.primero.nombre|default:"—" }}</td>
-          <td>{{ pedido.segundo.nombre|default:"—" }}</td>
-          <td>{{ pedido.postre.nombre|default:"—" }}</td>
+          <td>{% for linea in pedido.lineas_ordenadas %}<span class="plato-menu">{{ linea.cantidad }} × {{ linea.plato.nombre|default:"Plato descatalogado" }}</span>{% empty %}—{% endfor %}</td>
+          <td>{{ pedido.unidades }}</td>
         </tr>
       {% endfor %}
     </table>
