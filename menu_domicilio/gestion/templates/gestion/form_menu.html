@@ -14,11 +14,17 @@
       {{ form.fecha }}
     </div>
 
-    <p class="texto-ayuda">Marca como máximo 3 platos de cada categoría (primeros, segundos, postres y bebidas).</p>
+    <div class="campo-fecha">
+      {{ form.precio.label_tag }}
+      {{ form.precio.errors }}
+      {{ form.precio }}
+    </div>
+
+    <p class="texto-ayuda">Marca exactamente 3 primeros, 3 segundos y 3 postres. Las bebidas salen todas marcadas: quita las que no quieras ofrecer ese día.</p>
 
     <div class="columnas-menu">
       {% for campo in form %}
-        {% if campo.name != 'fecha' %}
+        {% if campo.name != 'fecha' and campo.name != 'precio' %}
           <fieldset>
             <legend>{{ campo.label }}</legend>
             {{ campo.errors }}

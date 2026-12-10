@@ -194,12 +194,13 @@ def cuadro_mando(request):
 
     # Cuántas veces se ha pedido cada combo
     conteo_combos = {}
-    for pedido in pedidos.prefetch_related('lineas__plato'):
+    for pedido in pedidos.filter(tipo='MENU').prefetch_related('lineas__plato'):
         nombre = pedido.combo
         conteo_combos[nombre] = conteo_combos.get(nombre, 0) + 1
 
     return render(request, 'gestion/cuadro_mando.html', {
         'total_pedidos': pedidos.count(),
+        'pedidos_carta': pedidos.filter(tipo='CARTA').count(),
         'pedidos_hoy': pedidos.filter(fecha_entrega=hoy).count(),
         'pedidos_proximos': pedidos.filter(fecha_entrega__gt=hoy).count(),
         'platos_servidos': sum(conteo.values()),

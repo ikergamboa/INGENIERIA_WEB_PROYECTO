@@ -35,13 +35,20 @@ class MenusDisponiblesView(ListView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         # Solo los platos con stock: así una sección sin platos muestra "Próximamente"
-        platos = context['platos'].filter(num_disponible__gt=0)
+        platos = list(context['platos'].filter(num_disponible__gt=0))
+        for plato in platos:
+            # Máximo de unidades que se pueden pedir de cada plato
+            plato.max_pedido = min(plato.num_disponible, PedidoMenu.MAX_POR_PLATO)
         context['secciones'] = [
-            {'titulo': 'Primeros', 'clave': 'PRIMERO', 'platos': platos.filter(categoria='PRIMERO')},
-            {'titulo': 'Segundos', 'clave': 'SEGUNDO', 'platos': platos.filter(categoria='SEGUNDO')},
-            {'titulo': 'Postres',  'clave': 'POSTRE',  'platos': platos.filter(categoria='POSTRE')},
-            {'titulo': 'Bebidas',  'clave': 'BEBIDA',  'platos': platos.filter(categoria='BEBIDA')},
+            {'titulo': titulo, 'clave': clave, 'platos': [p for p in platos if p.categoria == clave]}
+            for titulo, clave in [('Primeros', 'PRIMERO'), ('Segundos', 'SEGUNDO'),
+                                  ('Postres', 'POSTRE'), ('Bebidas', 'BEBIDA')]
         ]
+        # Los clientes (no la cocina) pueden pedir platos sueltos desde la carta
+        usuario = self.request.user
+        context['puede_pedir'] = usuario.is_authenticated and not usuario.is_staff
+        context['hoy'] = timezone.localdate()
+        context['error'] = self.request.GET.get('error')
         return context
 
 
@@ -94,7 +101,8 @@ def empieza(request):
 
 
 def menu_dia(request, anio, mes, dia):
-    # Menú de un día: el cliente elige los platos y bebidas que quiera y cuántos de cada uno
+    # Menú de un día a precio cerrado: el cliente elige hasta 2 platos entre primeros y segundos,
+    # 1 postre y 1 bebida. Los precios individuales de los platos no se muestran.
     if request.user.is_staff:
         return redirect('gestion:panel_cocina')
 
@@ -107,17 +115,23 @@ def menu_dia(request, anio, mes, dia):
         return redirect('catalogo:empieza')
 
     menu = get_object_or_404(MenuDia, fecha=fecha)
+    limites = {'principal': MenuDia.MAX_PRINCIPALES, 'postre': MenuDia.MAX_POSTRES, 'bebida': MenuDia.MAX_BEBIDAS}
     secciones = []
-    for titulo, categoria, sin in [('Primeros', 'PRIMERO', 'Sin primero'), ('Segundos', 'SEGUNDO', 'Sin segundo'),
-                                   ('Postres', 'POSTRE', 'Sin postre'), ('Bebidas', 'BEBIDA', 'Sin bebida')]:
+    for titulo, categoria, grupo, sin in [
+        ('Primeros', 'PRIMERO', 'principal', 'Sin primero'),
+        ('Segundos', 'SEGUNDO', 'principal', 'Sin segundo'),
+        ('Postres', 'POSTRE', 'postre', 'Sin postre'),
+        ('Bebidas', 'BEBIDA', 'bebida', 'Sin bebida'),
+    ]:
         platos = list(menu.platos_de(categoria))
         for plato in platos:
-            # No se pueden pedir más unidades de las que quedan ni más del máximo por plato
-            plato.max_pedido = min(plato.num_disponible, PedidoMenu.MAX_POR_PLATO)
-        secciones.append({'titulo': titulo, 'clave': categoria, 'sin': sin, 'platos': platos})
+            # No se pueden pedir más unidades de las que quedan ni más de lo que permite el menú
+            plato.max_pedido = min(plato.num_disponible, limites[grupo])
+        secciones.append({'titulo': titulo, 'clave': categoria, 'grupo': grupo, 'sin': sin, 'platos': platos})
 
     return render(request, 'Catalogo/menu_dia.html', {
         'menu': menu,
         'secciones': secciones,
+        'limites': limites,
         'error': request.GET.get('error'),
     })

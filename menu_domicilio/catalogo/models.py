@@ -1,3 +1,6 @@
+from decimal import Decimal
+
+from django.core.validators import MinValueValidator
 from django.db import models
 
 # Create your models here.
@@ -28,10 +31,18 @@ class Plato(models.Model):
         return f"{self.nombre}"
 
 class MenuDia(models.Model):
-    # Menú de un día concreto: la cocina elige hasta 3 primeros, 3 segundos, 3 postres y 3 bebidas
-    MAX_POR_CATEGORIA = 3
+    # Menú de un día concreto con un precio cerrado.
+    # La cocina elige exactamente 3 primeros, 3 segundos y 3 postres, y las bebidas que quiera ofrecer.
+    PLATOS_POR_CATEGORIA = 3
+
+    # Lo que puede elegir el cliente dentro del menú:
+    MAX_PRINCIPALES = 2   # como mucho 2 platos entre primeros y segundos (2 primeros, 2 segundos o 1 y 1)
+    MAX_POSTRES = 1
+    MAX_BEBIDAS = 1
 
     fecha = models.DateField(unique=True, verbose_name="Fecha")
+    precio = models.DecimalField(max_digits=6, decimal_places=2, verbose_name="Precio del menú (€)",
+                                 validators=[MinValueValidator(Decimal('0.01'))])
     platos = models.ManyToManyField(Plato, related_name='menus', verbose_name="Platos del menú")
 
     class Meta:

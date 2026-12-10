@@ -81,10 +81,46 @@ def detalle_menu(request, menu_id):
     return render(request, 'Pedidos/detalle_menu.html', {'menu': menu})
 
 
+def _leer_cantidades(post, ids_validos, maximo):
+    # Lee los campos "cantidad_<id del plato>" del formulario.
+    # Devuelve {id: cantidad} con las cantidades mayores que 0, o None si algún dato no es válido.
+    cantidades = {}
+    for nombre, valor in post.items():
+        if not nombre.startswith('cantidad_'):
+            continue
+        try:
+            plato_id = int(nombre[len('cantidad_'):])
+            cantidad = int(valor or 0)
+        except ValueError:
+            return None
+        if plato_id not in ids_validos or cantidad < 0 or cantidad > maximo:
+            return None
+        if cantidad > 0:
+            cantidades[plato_id] = cantidad
+    return cantidades
+
+
+def _crear_pedido(cliente, fecha, tipo, cantidades, precio_menu=None):
+    # Descuenta el stock y crea el pedido con sus líneas, todo en una transacción.
+    # Devuelve el pedido, o None si no hay stock suficiente de algún plato (y entonces no se guarda nada).
+    with transaction.atomic():
+        # Volvemos a leer el stock bloqueando las filas para no vender más de lo que hay
+        bloqueados = list(Plato.objects.select_for_update().filter(pk__in=cantidades.keys()))
+        if len(bloqueados) != len(cantidades) or any(p.num_disponible < cantidades[p.pk] for p in bloqueados):
+            return None
+
+        pedido = PedidoMenu.objects.create(cliente=cliente, fecha_entrega=fecha, tipo=tipo, precio_menu=precio_menu)
+        for plato in bloqueados:
+            plato.num_disponible -= cantidades[plato.pk]
+            plato.save()
+            LineaPedidoMenu.objects.create(pedido=pedido, plato=plato, cantidad=cantidades[plato.pk])
+    return pedido
+
+
 @login_required
 def pedir_menu(request, anio, mes, dia):
-    # Recibe los platos elegidos en el menú del día (con sus cantidades) y crea el pedido.
-    # El formulario manda un campo "cantidad_<id del plato>" por cada plato del menú.
+    # Pedido del menú del día a precio cerrado.
+    # Reglas: al menos 1 y como mucho 2 platos entre primeros y segundos, 1 postre y 1 bebida como máximo.
     url_dia = reverse('catalogo:menu_dia', args=[anio, mes, dia])
 
     if request.method != 'POST' or request.user.is_staff or not hasattr(request.user, 'cliente'):
@@ -99,37 +135,53 @@ def pedir_menu(request, anio, mes, dia):
         return redirect('catalogo:empieza')
 
     menu = get_object_or_404(MenuDia, fecha=fecha)
-    ids_menu = set(menu.platos.values_list('pk', flat=True))
+    categoria_de = dict(menu.platos.values_list('pk', 'categoria'))
 
-    # Leemos las cantidades; cada plato tiene que ser de este menú
-    cantidades = {}
-    for nombre, valor in request.POST.items():
-        if not nombre.startswith('cantidad_'):
-            continue
-        try:
-            plato_id = int(nombre[len('cantidad_'):])
-            cantidad = int(valor or 0)
-        except ValueError:
-            return redirect(url_dia + '?error=plato')
-        if plato_id not in ids_menu or cantidad < 0 or cantidad > PedidoMenu.MAX_POR_PLATO:
-            return redirect(url_dia + '?error=plato')
-        if cantidad > 0:
-            cantidades[plato_id] = cantidad
+    # Cada plato tiene que ser de este menú
+    cantidades = _leer_cantidades(request.POST, set(categoria_de), MenuDia.MAX_PRINCIPALES)
+    if cantidades is None:
+        return redirect(url_dia + '?error=plato')
 
-    # Hay que pedir al menos un plato o bebida
+    # Contamos lo elegido por grupos
+    principales = sum(n for pk, n in cantidades.items() if categoria_de[pk] in ('PRIMERO', 'SEGUNDO'))
+    postres = sum(n for pk, n in cantidades.items() if categoria_de[pk] == 'POSTRE')
+    bebidas = sum(n for pk, n in cantidades.items() if categoria_de[pk] == 'BEBIDA')
+
+    if principales == 0:
+        return redirect(url_dia + '?error=principal')
+    if principales > MenuDia.MAX_PRINCIPALES or postres > MenuDia.MAX_POSTRES or bebidas > MenuDia.MAX_BEBIDAS:
+        return redirect(url_dia + '?error=limite')
+
+    nuevo = _crear_pedido(request.user.cliente, fecha, 'MENU', cantidades, precio_menu=menu.precio)
+    if nuevo is None:
+        return redirect(url_dia + '?error=stock')
+    return redirect('pedidos:detalle_menu', menu_id=nuevo.id)
+
+
+@login_required
+def pedir_carta(request):
+    # Pedido de platos sueltos de la carta (cada uno a su precio) para un día de entrega
+    url_carta = reverse('catalogo:menus_disponibles')
+
+    if request.method != 'POST' or request.user.is_staff or not hasattr(request.user, 'cliente'):
+        return redirect(url_carta)
+
+    # Fecha de entrega: hoy o un día posterior
+    try:
+        fecha = date.fromisoformat(request.POST.get('fecha_entrega', ''))
+    except ValueError:
+        return redirect(url_carta + '?error=fecha')
+    if fecha < timezone.localdate():
+        return redirect(url_carta + '?error=fecha')
+
+    ids_platos = set(Plato.objects.values_list('pk', flat=True))
+    cantidades = _leer_cantidades(request.POST, ids_platos, PedidoMenu.MAX_POR_PLATO)
+    if cantidades is None:
+        return redirect(url_carta + '?error=plato')
     if not cantidades:
-        return redirect(url_dia + '?error=vacio')
+        return redirect(url_carta + '?error=vacio')
 
-    with transaction.atomic():
-        # Volvemos a leer el stock bloqueando las filas para no vender más de lo que hay
-        bloqueados = list(Plato.objects.select_for_update().filter(pk__in=cantidades.keys()))
-        if any(p.num_disponible < cantidades[p.pk] for p in bloqueados):
-            return redirect(url_dia + '?error=stock')
-
-        nuevo = PedidoMenu.objects.create(cliente=request.user.cliente, fecha_entrega=fecha)
-        for plato in bloqueados:
-            plato.num_disponible -= cantidades[plato.pk]
-            plato.save()
-            LineaPedidoMenu.objects.create(pedido=nuevo, plato=plato, cantidad=cantidades[plato.pk])
-
+    nuevo = _crear_pedido(request.user.cliente, fecha, 'CARTA', cantidades)
+    if nuevo is None:
+        return redirect(url_carta + '?error=stock')
     return redirect('pedidos:detalle_menu', menu_id=nuevo.id)

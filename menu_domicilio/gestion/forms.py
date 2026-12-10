@@ -14,7 +14,8 @@ class LoginForm(forms.Form):
 
 
 class MenuDiaForm(forms.ModelForm):
-    # Formulario de la cocina para montar el menú de un día (hasta 3 platos/bebidas por categoría)
+    # Formulario de la cocina para montar el menú de un día:
+    # precio cerrado, exactamente 3 primeros, 3 segundos y 3 postres, y las bebidas (todas marcadas por defecto)
     primeros = forms.ModelMultipleChoiceField(
         queryset=Plato.objects.filter(categoria='PRIMERO'),
         widget=forms.CheckboxSelectMultiple, required=False, label="Primeros")
@@ -28,30 +29,35 @@ class MenuDiaForm(forms.ModelForm):
         queryset=Plato.objects.filter(categoria='BEBIDA'),
         widget=forms.CheckboxSelectMultiple, required=False, label="Bebidas")
 
+    CAMPOS_OBLIGATORIOS = ['primeros', 'segundos', 'postres']   # exactamente 3 de cada
+
     class Meta:
         model = MenuDia
-        fields = ['fecha']
-        widgets = {'fecha': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d')}
+        fields = ['fecha', 'precio']
+        widgets = {
+            'fecha': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
+            'precio': forms.NumberInput(attrs={'step': '0.01', 'min': '0.01', 'placeholder': 'Ej. 12.50'}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Al editar, marcamos los platos que ya tiene el menú
         if self.instance.pk:
+            # Al editar, marcamos los platos que ya tiene el menú
             self.fields['primeros'].initial = self.instance.platos.filter(categoria='PRIMERO')
             self.fields['segundos'].initial = self.instance.platos.filter(categoria='SEGUNDO')
             self.fields['postres'].initial = self.instance.platos.filter(categoria='POSTRE')
             self.fields['bebidas'].initial = self.instance.platos.filter(categoria='BEBIDA')
+        else:
+            # En un menú nuevo salen todas las bebidas marcadas; la cocina quita las que no quiera
+            self.fields['bebidas'].initial = Plato.objects.filter(categoria='BEBIDA')
 
     def clean(self):
         datos = super().clean()
-        total = 0
-        for campo in ['primeros', 'segundos', 'postres', 'bebidas']:
+        n = MenuDia.PLATOS_POR_CATEGORIA
+        for campo in self.CAMPOS_OBLIGATORIOS:
             elegidos = datos.get(campo) or []
-            if len(elegidos) > MenuDia.MAX_POR_CATEGORIA:
-                self.add_error(campo, f"Elige como máximo {MenuDia.MAX_POR_CATEGORIA}.")
-            total += len(elegidos)
-        if total == 0:
-            raise forms.ValidationError("El menú debe tener al menos un plato.")
+            if len(elegidos) != n:
+                self.add_error(campo, f"Elige exactamente {n} (has marcado {len(elegidos)}).")
         return datos
 
     def save(self, commit=True):

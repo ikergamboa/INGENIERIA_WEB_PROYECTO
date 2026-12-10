@@ -5,7 +5,20 @@
 
 {% block content %}
   <h2>Nuestra carta</h2>
-  <p class="aviso-carta">Aquí puedes ver todos nuestros platos. Para pedir, elige un día en <a href="{% url 'catalogo:empieza' %}">Empieza</a>.</p>
+  <p class="aviso-carta">
+    Pide aquí platos sueltos, cada uno a su precio. Si prefieres un menú completo a precio cerrado,
+    elige un día en <a href="{% url 'catalogo:empieza' %}">Empieza</a>.
+  </p>
+
+  {% if error == 'vacio' %}
+    <p class="aviso-error">Elige al menos un plato.</p>
+  {% elif error == 'fecha' %}
+    <p class="aviso-error">Elige una fecha de entrega válida (hoy o un día posterior).</p>
+  {% elif error == 'stock' %}
+    <p class="aviso-error">Lo sentimos, no quedan suficientes unidades de alguno de los platos. Cambia tu elección.</p>
+  {% elif error == 'plato' %}
+    <p class="aviso-error">Alguno de los platos elegidos no existe o la cantidad no es válida.</p>
+  {% endif %}
 
   <!-- Filtro por categoría (lo controla static/js/filtro.js) -->
   <div class="filtros">
@@ -28,6 +41,9 @@
   <p id="sin-resultados" class="oculto" role="status">
     No se han encontrado platos.
   </p>
+
+  <form method="POST" action="{% url 'pedidos:pedir_carta' %}" id="form-carta">
+  {% csrf_token %}
 
   {% for seccion in secciones %}
   <section class="seccion cat-{{ seccion.clave }}">
@@ -53,6 +69,17 @@
           <span class="plato-precio">{{ plato.precio }} €</span>
         </div>
 
+        {% if puede_pedir %}
+          <!-- Cantidad que se pide de este plato (la controla static/js/carta_pedido.js) -->
+          <div class="selector-cantidad selector-carta">
+            <button type="button" class="cantidad-menos" aria-label="Quitar un {{ plato.nombre }}" disabled>−</button>
+            <span class="cantidad-valor">0</span>
+            <button type="button" class="cantidad-mas" aria-label="Añadir un {{ plato.nombre }}">+</button>
+            <input type="hidden" name="cantidad_{{ plato.id }}" value="0"
+                   data-max="{{ plato.max_pedido }}" data-precio="{{ plato.precio|stringformat:'s' }}">
+          </div>
+        {% endif %}
+
       </li>
     {% empty %}
       <li class="seccion-vacia">Próximamente</li>
@@ -61,6 +88,25 @@
   </section>
   {% endfor %}
 
+  <div class="barra-combo barra-carta">
+    {% if puede_pedir %}
+      <p id="resumen-carta">Añade platos con el botón +.</p>
+      <label class="fecha-entrega">
+        Entrega
+        <input type="date" name="fecha_entrega" id="fecha-entrega" min="{{ hoy|date:'Y-m-d' }}" value="{{ hoy|date:'Y-m-d' }}" required>
+      </label>
+      <button type="submit" id="boton-carta" class="btn-grande" disabled>Pedir ya</button>
+    {% elif not user.is_authenticated %}
+      <p>¿Quieres pedir algún plato suelto?</p>
+      <a href="{% url 'gestion:login' %}" class="btn btn-grande">Inicia sesión para pedir</a>
+    {% endif %}
+  </div>
+  </form>
+
   <!-- JS del filtro: al final para que los botones y las secciones ya existan -->
   <script src="{% static 'js/filtro.js' %}"></script>
+  {% if puede_pedir %}
+    <!-- JS del pedido desde la carta: cantidades, total y validación antes de enviar -->
+    <script src="{% static 'js/carta_pedido.js' %}"></script>
+  {% endif %}
 {% endblock %}

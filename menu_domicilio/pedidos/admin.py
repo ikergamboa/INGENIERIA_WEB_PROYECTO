@@ -11,7 +11,8 @@ class LineaPedidoMenuInline(admin.TabularInline):
 
 @admin.register(PedidoMenu)
 class PedidoMenuAdmin(admin.ModelAdmin):
-    list_display = ('id', 'fecha_entrega', 'cliente', 'combo')
+    list_display = ('id', 'tipo', 'fecha_entrega', 'cliente', 'combo', 'total')
+    list_filter = ('tipo', 'fecha_entrega')
     inlines = [LineaPedidoMenuInline]
 
 

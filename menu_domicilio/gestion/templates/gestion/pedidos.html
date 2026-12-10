@@ -4,7 +4,7 @@
   <h2>Panel de Cocina (Administración)</h2>
   {% include 'gestion/_subnav.html' %}
 
-  <p class="texto-ayuda">Pedidos anonimizados: solo se muestra el día, el combo y los platos, sin datos del cliente.</p>
+  <p class="texto-ayuda">Pedidos anonimizados (menús del día y pedidos de la carta): solo se muestra el día, el tipo, los platos y el total, sin datos del cliente.</p>
 
   {% regroup pedidos by fecha_entrega as dias %}
   {% for dia in dias %}
@@ -12,20 +12,24 @@
     <table class="tabla-panel">
       <tr>
         <th>Nº</th>
+        <th>Tipo</th>
         <th>Combo</th>
         <th>Platos</th>
         <th>Unidades</th>
+        <th>Total</th>
       </tr>
       {% for pedido in dia.list %}
         <tr>
           <td>{{ forloop.counter }}</td>
+          <td><span class="tipo-pedido tipo-{{ pedido.tipo|lower }}">{{ pedido.get_tipo_display }}</span></td>
           <td>{{ pedido.combo }}</td>
           <td>{% for linea in pedido.lineas_ordenadas %}<span class="plato-menu">{{ linea.cantidad }} × {{ linea.plato.nombre|default:"Plato descatalogado" }}</span>{% empty %}—{% endfor %}</td>
           <td>{{ pedido.unidades }}</td>
+          <td>{{ pedido.total }} €</td>
         </tr>
       {% endfor %}
     </table>
   {% empty %}
-    <p>Todavía no hay pedidos de menús.</p>
+    <p>Todavía no hay pedidos.</p>
   {% endfor %}
 {% endblock %}

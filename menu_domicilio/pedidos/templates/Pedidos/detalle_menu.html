@@ -1,12 +1,14 @@
 {% extends 'base.html' %}
 
 {% block content %}
-  <h2>Resumen del menú</h2>
+  <h2>Resumen del pedido</h2>
 
   <dl class="detalle-pedido resumen-menu">
+    <dt>Tipo</dt>
+    <dd><span class="tipo-pedido tipo-{{ menu.tipo|lower }}">{{ menu.get_tipo_display }}</span></dd>
     <dt>Día de entrega</dt>
     <dd>{{ menu.fecha_entrega|date:"d/m/Y" }}</dd>
-    <dt>Combo</dt>
+    <dt>{% if menu.es_menu %}Combo{% else %}Platos{% endif %}</dt>
     <dd>{{ menu.combo }}</dd>
     <dt>Pedido realizado</dt>
     <dd>{{ menu.fecha_creacion|date:"d/m/Y H:i" }}</dd>
@@ -22,17 +24,27 @@
           <div>
             <span class="pastilla">{{ linea.plato.get_categoria_display }}</span>
             <p class="plato-nombre">{{ linea.cantidad }} × {{ linea.plato.nombre }}</p>
-            <small>{{ linea.plato.calorias }} kcal/ud · {{ linea.plato.precio }} €/ud</small>
+            <small>{{ linea.plato.calorias }} kcal/ud{% if not menu.es_menu %} · {{ linea.plato.precio }} €/ud{% endif %}</small>
           </div>
-          <span class="plato-precio">{{ linea.subtotal }} €</span>
+          {% if menu.es_menu %}
+            <span class="pastilla">Incluido</span>
+          {% else %}
+            <span class="plato-precio">{{ linea.subtotal }} €</span>
+          {% endif %}
         </li>
       {% endif %}
     {% empty %}
-      <li>Los platos de este menú ya no están en la carta.</li>
+      <li>Los platos de este pedido ya no están en la carta.</li>
     {% endfor %}
   </ul>
 
-  <p class="resumen-total">Total: <strong>{{ menu.total }} €</strong> · {{ menu.calorias }} kcal</p>
+  <p class="resumen-total">
+    {% if menu.es_menu and menu.precio_menu %}Precio del menú{% else %}Total{% endif %}:
+    <strong>{{ menu.total }} €</strong> · {{ menu.calorias }} kcal
+    {% if menu.ahorro %}
+      <span class="ahorro"><s>{{ menu.precio_por_separado }} €</s> por separado · Te has ahorrado {{ menu.ahorro }} €</span>
+    {% endif %}
+  </p>
 
   <a href="{% url 'pedidos:mis_pedidos' %}">Volver a mis pedidos</a>
 {% endblock %}

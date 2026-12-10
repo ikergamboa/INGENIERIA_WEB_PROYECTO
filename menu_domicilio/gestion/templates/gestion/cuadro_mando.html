@@ -6,6 +6,7 @@
 
   <div class="tarjetas-kpi">
     <div class="kpi"><span class="kpi-valor">{{ total_pedidos }}</span><span class="kpi-texto">Pedidos totales</span></div>
+    <div class="kpi"><span class="kpi-valor">{{ pedidos_carta }}</span><span class="kpi-texto">De la carta</span></div>
     <div class="kpi"><span class="kpi-valor">{{ pedidos_hoy }}</span><span class="kpi-texto">Para hoy</span></div>
     <div class="kpi"><span class="kpi-valor">{{ pedidos_proximos }}</span><span class="kpi-texto">Próximos días</span></div>
     <div class="kpi"><span class="kpi-valor">{{ platos_servidos }}</span><span class="kpi-texto">Platos pedidos</span></div>
@@ -23,11 +24,11 @@
       {% endfor %}
     </ul>
   {% else %}
-    <p class="texto-ayuda">Todavía no hay pedidos de menús.</p>
+    <p class="texto-ayuda">Todavía no hay pedidos.</p>
   {% endif %}
 
   {% if combos %}
-    <h3 class="subtitulo">Combos elegidos</h3>
+    <h3 class="subtitulo">Combos elegidos en los menús del día</h3>
     <table class="tabla-panel">
       <tr><th>Combo</th><th>Pedidos</th></tr>
       {% for nombre, veces in combos %}

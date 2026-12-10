@@ -4,25 +4,46 @@
 {% block clase_main %}main-platos{% endblock %}
 
 {% block content %}
-  <h2>Menú del {{ menu.fecha|date:"d/m/Y" }}</h2>
+  <!-- Precio cerrado del menú, destacado como oferta -->
+  <section class="oferta-menu" aria-label="Precio del menú">
+    <div class="oferta-texto">
+      <span class="oferta-etiqueta">Menú del día</span>
+      <h2>Menú del {{ menu.fecha|date:"d/m/Y" }}</h2>
+      <ul class="oferta-incluye">
+        <li>Hasta <strong>2 platos</strong> entre primeros y segundos</li>
+        <li><strong>1 postre</strong></li>
+        <li><strong>1 bebida</strong></li>
+      </ul>
+    </div>
+    <div class="oferta-precio">
+      <span class="oferta-precio-texto">Todo por solo</span>
+      <span class="oferta-precio-valor">{{ menu.precio }}&nbsp;€</span>
+      <span class="oferta-precio-pie">precio cerrado</span>
+    </div>
+  </section>
+
   <p class="texto-ayuda">
-    Pulsa los platos que quieras: puedes marcar varios de la misma categoría (por ejemplo, dos primeros)
-    o elegir "Sin ..." si no quieres nada de esa categoría. Con + y − pides más unidades del mismo plato.
+    Pulsa los platos que quieras: puedes elegir 2 primeros, 2 segundos o un primero y un segundo
+    (con + pides dos veces el mismo plato). Elige "Sin ..." si no quieres nada de esa categoría.
   </p>
 
-  {% if error == 'vacio' %}
-    <p class="aviso-error">Elige al menos un plato o una bebida.</p>
+  {% if error == 'principal' %}
+    <p class="aviso-error">Elige al menos un primero o un segundo.</p>
+  {% elif error == 'limite' %}
+    <p class="aviso-error">El menú incluye como máximo 2 platos entre primeros y segundos, 1 postre y 1 bebida.</p>
   {% elif error == 'stock' %}
     <p class="aviso-error">Lo sentimos, no quedan suficientes unidades de alguno de los platos. Cambia tu elección.</p>
   {% elif error == 'plato' %}
     <p class="aviso-error">Alguno de los platos elegidos no pertenece a este menú o la cantidad no es válida.</p>
   {% endif %}
 
-  <form method="POST" action="{% url 'pedidos:pedir_menu' menu.fecha.year menu.fecha.month menu.fecha.day %}" id="form-menu">
+  <form method="POST" action="{% url 'pedidos:pedir_menu' menu.fecha.year menu.fecha.month menu.fecha.day %}" id="form-menu"
+        data-max-principal="{{ limites.principal }}" data-max-postre="{{ limites.postre }}"
+        data-max-bebida="{{ limites.bebida }}" data-precio-menu="{{ menu.precio|stringformat:'s' }}">
     {% csrf_token %}
 
     {% for seccion in secciones %}
-      <section class="seccion" data-categoria="{{ seccion.clave }}">
+      <section class="seccion" data-categoria="{{ seccion.clave }}" data-grupo="{{ seccion.grupo }}">
         <h3 class="seccion-titulo">{{ seccion.titulo }}</h3>
         <ul class="carta">
           <li>
@@ -33,7 +54,8 @@
           {% for plato in seccion.platos %}
             <li>
               <div class="opcion-menu plato" role="checkbox" aria-checked="false" tabindex="0"
-                   aria-label="{{ plato.nombre }}">
+                   aria-label="{{ plato.nombre }}" data-grupo="{{ seccion.grupo }}">
+                <!-- data-precio solo se usa para calcular cuánto te ahorras; no se muestra en la tarjeta -->
                 <input type="hidden" name="cantidad_{{ plato.id }}" value="0"
                        data-max="{{ plato.max_pedido }}" data-precio="{{ plato.precio|stringformat:'s' }}">
                 <div class="plato-foto">
@@ -44,14 +66,15 @@
                 <p class="plato-nombre">{{ plato.nombre }}</p>
                 <div class="plato-info">
                   <span class="pastilla">{{ plato.calorias }} kcal</span>
-                  <span class="plato-precio">{{ plato.precio }} €</span>
                 </div>
-                <!-- Solo se ve cuando el plato está seleccionado: para pedir varias unidades del mismo -->
-                <div class="selector-cantidad" hidden>
-                  <button type="button" class="cantidad-menos" aria-label="Quitar uno">−</button>
-                  <span class="cantidad-valor">1</span>
-                  <button type="button" class="cantidad-mas" aria-label="Añadir otro">+</button>
-                </div>
+                {% if seccion.grupo == 'principal' %}
+                  <!-- Solo en primeros y segundos: para pedir dos veces el mismo plato -->
+                  <div class="selector-cantidad" hidden>
+                    <button type="button" class="cantidad-menos" aria-label="Quitar uno">−</button>
+                    <span class="cantidad-valor">1</span>
+                    <button type="button" class="cantidad-mas" aria-label="Añadir otro">+</button>
+                  </div>
+                {% endif %}
               </div>
             </li>
           {% endfor %}
@@ -60,7 +83,13 @@
     {% endfor %}
 
     <div class="barra-combo">
-      <p id="combo-elegido">Elige al menos un plato o una bebida.</p>
+      <div>
+        <p id="combo-elegido">Elige al menos un primero o un segundo.</p>
+        <p class="barra-precio">
+          Precio del menú: <strong>{{ menu.precio }} €</strong>
+          <span id="ahorro" class="ahorro" hidden></span>
+        </p>
+      </div>
       {% if user.is_authenticated %}
         <button type="submit" id="boton-menu" class="btn-grande" disabled>Pedir ya</button>
       {% else %}
@@ -71,6 +100,6 @@
 
   <a href="{% url 'catalogo:empieza' %}">Volver al calendario</a>
 
-  <!-- JS del menú: selección de platos, resumen del pedido y activa "Pedir ya" cuando hay algo elegido -->
+  <!-- JS del menú: selección de platos con los límites del menú, resumen y activación de "Pedir ya" -->
   <script src="{% static 'js/menu_dia.js' %}"></script>
 {% endblock %}

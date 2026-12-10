@@ -23,8 +23,14 @@ class Pedido(models.Model):
 
 
 class PedidoMenu(models.Model):
-    # Pedido de un menú para un día. El cliente elige libremente los platos y cuántos de cada
-    # (por ejemplo, dos primeros y una bebida). Cada plato elegido es una LineaPedidoMenu.
+    # Pedido para un día de entrega. Puede ser de dos tipos:
+    #  - MENU: menú del día a precio cerrado (hasta 2 primeros/segundos, 1 postre y 1 bebida).
+    #  - CARTA: platos sueltos de la carta, cada uno a su precio.
+    # Cada plato elegido (con su cantidad) es una LineaPedidoMenu.
+    TIPOS = [
+        ('MENU', 'Menú del día'),
+        ('CARTA', 'Carta'),
+    ]
 
     # Orden y nombres (singular, plural) de las categorías para describir el combo
     CATEGORIAS = [
@@ -38,10 +44,18 @@ class PedidoMenu(models.Model):
 
     cliente = models.ForeignKey('Cliente', on_delete=models.CASCADE)
     fecha_entrega = models.DateField(verbose_name="Fecha de entrega")
+    tipo = models.CharField(max_length=10, choices=TIPOS, default='MENU', verbose_name="Tipo de pedido")
+    # Precio del menú en el momento de pedir (si la cocina lo cambia después, el pedido no cambia)
+    precio_menu = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True,
+                                      verbose_name="Precio del menú (€)")
     fecha_creacion = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['fecha_entrega', 'fecha_creacion']
+
+    @property
+    def es_menu(self):
+        return self.tipo == 'MENU'
 
     @classmethod
     def describir_combo(cls, conteo):
@@ -81,8 +95,20 @@ class PedidoMenu(models.Model):
         return sum(l.cantidad for l in self.lineas.all())
 
     @property
-    def total(self):
+    def precio_por_separado(self):
+        # Lo que costarían los platos pedidos uno a uno, a precio de carta
         return sum(l.subtotal for l in self.lineas.all())
+
+    @property
+    def total(self):
+        # Menú del día: precio cerrado. Carta (o menús antiguos sin precio): suma de los platos
+        if self.es_menu and self.precio_menu is not None:
+            return self.precio_menu
+        return self.precio_por_separado
+
+    @property
+    def ahorro(self):
+        return max(self.precio_por_separado - self.total, 0)
 
     @property
     def calorias(self):

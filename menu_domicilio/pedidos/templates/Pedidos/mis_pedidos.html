@@ -14,7 +14,8 @@
             <li>
               <form action="{% url 'pedidos:detalle_menu' menu.id %}" method="get">
                 <button type="submit" class="pedido-tarjeta" aria-label="Ver resumen del menú #{{ menu.id }}">
-                  <strong>{{ menu.combo }}</strong>
+                  <span class="tipo-pedido tipo-{{ menu.tipo|lower }}">{{ menu.get_tipo_display }}</span>
+                  <strong>{{ menu.combo }} · {{ menu.total }} €</strong>
                   <span class="pedido-platos">
                     {% for linea in menu.lineas_ordenadas %}{% if linea.plato %}{% if linea.cantidad > 1 %}{{ linea.cantidad }}× {% endif %}{{ linea.plato.nombre }}{% else %}Plato descatalogado{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
                   </span>

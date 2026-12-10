@@ -7,7 +7,10 @@ Además de Read (carta, menús del día, Mis Pedidos...), están implementadas l
 operaciones desde la propia web (Panel de Cocina, usuario con is_staff):
 
 - Create: "Añadir Nuevo Plato" y "Nuevo menú del día" (formularios PlatoForm y MenuDiaForm).
-          Los clientes también crean pedidos desde el menú del día ("Pedir ya").
+          El menú del día lleva un precio cerrado y exactamente 3 primeros, 3 segundos y
+          3 postres; las bebidas salen todas marcadas y la cocina quita las que no quiera.
+          Los clientes también crean pedidos con "Pedir ya": del menú del día (a precio
+          cerrado) o de platos sueltos de la carta (cada uno a su precio).
 - Update: "Editar" plato y "Editar" menú del día (formularios). Además, el stock de cada
           plato se cambia con los botones + / − del panel mediante AJAX (ver punto 2).
 - Delete: "Borrar" plato (por AJAX desde el panel, ver punto 2) y "Borrar" menú del día.
@@ -45,5 +48,10 @@ Funcionamiento:
 3. OTRO JAVASCRIPT DEL PROYECTO (sin AJAX)
 ------------------------------------------
 - static/js/filtro.js: en la Carta, filtro de platos por categoría y buscador mientras se escribe.
-- static/js/menu_dia.js: en el menú del día, selección de platos (varios por categoría,
-  opción "Sin ..."), cantidades con + / −, resumen con el total y activación del botón "Pedir ya".
+- static/js/menu_dia.js: en el menú del día, selección de platos respetando lo que incluye el
+  menú (hasta 2 platos entre primeros y segundos, 1 postre y 1 bebida; opción "Sin ..."),
+  aviso al intentar pasar del límite, resumen del menú, cuánto se ahorra frente a pedir los
+  platos sueltos y activación del botón "Pedir ya".
+- static/js/carta_pedido.js: en la Carta, botones + / − para pedir platos sueltos, total del
+  pedido y comprobación del formulario antes de enviarlo (al menos un plato y una fecha de
+  entrega que no sea anterior a hoy).
