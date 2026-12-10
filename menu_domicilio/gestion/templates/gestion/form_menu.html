@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>{{ titulo }}</h2>
+  {% include 'gestion/_subnav.html' %}
+
+  <form method="POST" class="form-menu">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="campo-fecha">
+      {{ form.fecha.label_tag }}
+      {{ form.fecha.errors }}
+      {{ form.fecha }}
+    </div>
+
+    <p class="texto-ayuda">Marca como máximo 3 platos de cada categoría.</p>
+
+    <div class="columnas-menu">
+      {% for campo in form %}
+        {% if campo.name != 'fecha' %}
+          <fieldset>
+            <legend>{{ campo.label }}</legend>
+            {{ campo.errors }}
+            {{ campo }}
+          </fieldset>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <input type="submit" value="Guardar menú">
+  </form>
+  <a href="{% url 'gestion:menus_cocina' %}" class="btn-secundario">Cancelar</a>
+{% endblock %}

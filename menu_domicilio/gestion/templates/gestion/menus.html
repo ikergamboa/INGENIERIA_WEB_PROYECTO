@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Panel de Cocina (Administración)</h2>
+  {% include 'gestion/_subnav.html' %}
+
+  <a href="{% url 'gestion:crear_menu' %}" class="btn">+ Nuevo menú del día</a>
+
+  <table class="tabla-panel">
+    <tr>
+      <th>Fecha</th>
+      <th>Primeros</th>
+      <th>Segundos</th>
+      <th>Postres</th>
+      <th>Acciones</th>
+    </tr>
+    {% for menu in proximos %}
+      <tr>
+        <td><strong>{{ menu.fecha|date:"d/m/Y" }}</strong></td>
+        <td>{% for plato in menu.platos.all %}{% if plato.categoria == 'PRIMERO' %}<span class="plato-menu">{{ plato.nombre }}</span>{% endif %}{% endfor %}</td>
+        <td>{% for plato in menu.platos.all %}{% if plato.categoria == 'SEGUNDO' %}<span class="plato-menu">{{ plato.nombre }}</span>{% endif %}{% endfor %}</td>
+        <td>{% for plato in menu.platos.all %}{% if plato.categoria == 'POSTRE' %}<span class="plato-menu">{{ plato.nombre }}</span>{% endif %}{% endfor %}</td>
+        <td>
+          <a href="{% url 'gestion:editar_menu' menu.id %}" class="accion">Editar</a>
+          <a href="{% url 'gestion:borrar_menu' menu.id %}" class="accion accion-borrar">Borrar</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No hay menús programados. Crea el primero con el botón de arriba.</td></tr>
+    {% endfor %}
+  </table>
+
+  {% if pasados %}
+    <h3 class="subtitulo">Menús anteriores</h3>
+    <p class="texto-ayuda">
+      {% for menu in pasados %}{{ menu.fecha|date:"d/m/Y" }}{% if not forloop.last %} · {% endif %}{% endfor %}
+    </p>
+  {% endif %}
+{% endblock %}

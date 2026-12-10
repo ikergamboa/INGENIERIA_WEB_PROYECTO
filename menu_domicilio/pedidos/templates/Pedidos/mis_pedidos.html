@@ -3,7 +3,34 @@
 {% block content %}
   <h2>Mis Pedidos</h2>
 
+  {% if menus %}
+    <!-- regroup agrupa los menús por día de entrega (ya vienen ordenados por fecha) -->
+    {% regroup menus by fecha_entrega as dias %}
+    {% for dia in dias %}
+      <section class="pedidos-dia">
+        <h3 class="pedidos-dia-titulo">{{ dia.grouper|date:"d/m/Y" }}</h3>
+        <ul class="lista-pedidos">
+          {% for menu in dia.list %}
+            <li>
+              <form action="{% url 'pedidos:detalle_menu' menu.id %}" method="get">
+                <button type="submit" class="pedido-tarjeta" aria-label="Ver resumen del menú #{{ menu.id }}">
+                  <strong>{{ menu.combo }}</strong>
+                  <span class="pedido-platos">
+                    {% for plato in menu.platos %}{{ plato.nombre }}{% if not forloop.last %} · {% endif %}{% endfor %}
+                  </span>
+                </button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  {% elif not pedidos %}
+    <p>Aún no has realizado ningún pedido. <a href="{% url 'catalogo:empieza' %}">Empieza aquí</a>.</p>
+  {% endif %}
+
   {% if pedidos %}
+    <h3 class="subtitulo">Pedidos anteriores de platos sueltos</h3>
     <ul class="lista-pedidos">
       {% for pedido in pedidos %}
         <li>
@@ -23,7 +50,5 @@
         </li>
       {% endfor %}
     </ul>
-  {% else %}
-    <p>Aún no has realizado ningún pedido.</p>
   {% endif %}
 {% endblock %}

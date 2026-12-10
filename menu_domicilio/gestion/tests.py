@@ -57,7 +57,8 @@ class GestionTests(TestCase):
             reverse("gestion:login"),
             {"username": "cliente_test", "password": self.password},
         )
-        self.assertRedirects(resp_login, reverse("catalogo:menus_disponibles"))
+        # Tras el login el cliente va a "Empieza" (calendario de menús)
+        self.assertRedirects(resp_login, reverse("catalogo:empieza"))
 
         resp_logout = self.client.get(reverse("gestion:logout"))
         self.assertRedirects(resp_logout, reverse("gestion:login"))

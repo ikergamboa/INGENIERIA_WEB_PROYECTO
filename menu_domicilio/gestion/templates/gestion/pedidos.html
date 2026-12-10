@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Panel de Cocina (Administración)</h2>
+  {% include 'gestion/_subnav.html' %}
+
+  <p class="texto-ayuda">Pedidos anonimizados: solo se muestra el día, el combo y los platos, sin datos del cliente.</p>
+
+  {% regroup pedidos by fecha_entrega as dias %}
+  {% for dia in dias %}
+    <h3 class="subtitulo">{{ dia.grouper|date:"d/m/Y" }} <span class="pastilla">{{ dia.list|length }} pedido{{ dia.list|length|pluralize }}</span></h3>
+    <table class="tabla-panel">
+      <tr>
+        <th>Nº</th>
+        <th>Combo</th>
+        <th>Primero</th>
+        <th>Segundo</th>
+        <th>Postre</th>
+      </tr>
+      {% for pedido in dia.list %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ pedido.combo }}</td>
+          <td>{{ pedido.primero.nombre|default:"—" }}</td>
+          <td>{{ pedido.segundo.nombre|default:"—" }}</td>
+          <td>{{ pedido.postre.nombre|default:"—" }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% empty %}
+    <p>Todavía no hay pedidos de menús.</p>
+  {% endfor %}
+{% endblock %}

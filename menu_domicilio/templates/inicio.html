@@ -6,13 +6,13 @@
     <ol class="pasos">
         <li>
             <span class="paso-numero">1</span>
-            <h3>Elige tus platos</h3>
-            <p>Consulta la carta del día y filtra por primeros, segundos, postres o bebidas.</p>
+            <h3>Elige el día</h3>
+            <p>Pulsa Empieza y escoge en el calendario el día que quieres recibir tu menú.</p>
         </li>
         <li>
             <span class="paso-numero">2</span>
-            <h3>Haz tu pedido</h3>
-            <p>Inicia sesión, indica la cantidad y confirma el pedido en un clic.</p>
+            <h3>Monta tu combo</h3>
+            <p>Elige entre 3 primeros, 3 segundos y 3 postres y pulsa Menú Completo.</p>
         </li>
         <li>
             <span class="paso-numero">3</span>
@@ -28,7 +28,11 @@
         <div class="portada-texto">
             <h2>Bienvenido a nuestro Restaurante</h2>
             <p>Descubre nuestra deliciosa selección de platos.</p>
-            <a href="{% url 'catalogo:menus_disponibles' %}" class="btn btn-grande">Ver platos disponibles</a>
+            {% if user.is_staff %}
+                <a href="{% url 'gestion:panel_cocina' %}" class="btn btn-grande">Ir al panel de cocina</a>
+            {% else %}
+                <a href="{% url 'catalogo:empieza' %}" class="btn btn-grande">Empieza</a>
+            {% endif %}
         </div>
     </section>
 {%endblock %}

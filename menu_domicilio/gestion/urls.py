@@ -13,4 +13,10 @@ urlpatterns = [
     path('cocina/crear/', views.crear_plato, name='crear_plato'),
     path('cocina/editar/<int:plato_id>/', views.editar_plato, name='editar_plato'),
     path('cocina/borrar/<int:plato_id>/', views.borrar_plato, name='borrar_plato'),
+    path('cocina/menus/', views.menus_cocina, name='menus_cocina'),
+    path('cocina/menus/crear/', views.crear_menu, name='crear_menu'),
+    path('cocina/menus/editar/<int:menu_id>/', views.editar_menu, name='editar_menu'),
+    path('cocina/menus/borrar/<int:menu_id>/', views.borrar_menu, name='borrar_menu'),
+    path('cocina/pedidos/', views.pedidos_cocina, name='pedidos_cocina'),
+    path('cocina/cuadro-de-mando/', views.cuadro_mando, name='cuadro_mando'),
 ]

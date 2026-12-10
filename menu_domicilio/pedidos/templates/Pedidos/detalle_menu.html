@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Resumen del menú</h2>
+
+  <dl class="detalle-pedido resumen-menu">
+    <dt>Día de entrega</dt>
+    <dd>{{ menu.fecha_entrega|date:"d/m/Y" }}</dd>
+    <dt>Combo</dt>
+    <dd>{{ menu.combo }}</dd>
+    <dt>Pedido realizado</dt>
+    <dd>{{ menu.fecha_creacion|date:"d/m/Y H:i" }}</dd>
+  </dl>
+
+  <ul class="resumen-platos">
+    {% for plato in menu.platos %}
+      <li>
+        {% if plato.imagen %}
+          <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}">
+        {% endif %}
+        <div>
+          <span class="pastilla">{{ plato.get_categoria_display }}</span>
+          <p class="plato-nombre">{{ plato.nombre }}</p>
+          <small>{{ plato.calorias }} kcal</small>
+        </div>
+        <span class="plato-precio">{{ plato.precio }} €</span>
+      </li>
+    {% empty %}
+      <li>Los platos de este menú ya no están en la carta.</li>
+    {% endfor %}
+  </ul>
+
+  <p class="resumen-total">Total: <strong>{{ menu.total }} €</strong> · {{ menu.calorias }} kcal</p>
+
+  <a href="{% url 'pedidos:mis_pedidos' %}">Volver a mis pedidos</a>
+{% endblock %}

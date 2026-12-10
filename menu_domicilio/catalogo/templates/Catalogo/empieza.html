@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Empieza: elige el día</h2>
+  <p class="texto-ayuda">Los días marcados tienen menú. Pulsa uno para ver los platos y montar tu combo.</p>
+
+  <div class="calendario">
+    <div class="calendario-cabecera">
+      {% if mostrar_anterior %}
+        <a href="?anio={{ anterior.year }}&mes={{ anterior.month }}" class="calendario-flecha" aria-label="Mes anterior">&lsaquo;</a>
+      {% else %}
+        <span class="calendario-flecha desactivada">&lsaquo;</span>
+      {% endif %}
+      <h3>{{ titulo_mes }}</h3>
+      <a href="?anio={{ siguiente.year }}&mes={{ siguiente.month }}" class="calendario-flecha" aria-label="Mes siguiente">&rsaquo;</a>
+    </div>
+
+    <div class="calendario-rejilla">
+      {% for nombre in dias_semana %}
+        <span class="calendario-dia-semana">{{ nombre }}</span>
+      {% endfor %}
+
+      {% for semana in semanas %}
+        {% for dia in semana %}
+          {% if dia.con_menu %}
+            <a href="{% url 'catalogo:menu_dia' dia.fecha.year dia.fecha.month dia.fecha.day %}"
+               class="calendario-dia con-menu{% if dia.hoy %} hoy{% endif %}">{{ dia.fecha.day }}</a>
+          {% else %}
+            <span class="calendario-dia{% if not dia.del_mes %} fuera-mes{% endif %}{% if dia.hoy %} hoy{% endif %}">{{ dia.fecha.day }}</span>
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if proximos %}
+    <h3 class="subtitulo">Próximos menús</h3>
+    <ul class="proximos-menus">
+      {% for menu in proximos %}
+        <li><a href="{% url 'catalogo:menu_dia' menu.fecha.year menu.fecha.month menu.fecha.day %}" class="btn">{{ menu.fecha|date:"d/m/Y" }}</a></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="texto-ayuda">Todavía no hay menús publicados. Vuelve pronto.</p>
+  {% endif %}
+{% endblock %}

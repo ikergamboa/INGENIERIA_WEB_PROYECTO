@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h2>Panel de Cocina (Administración)</h2>
+  {% include 'gestion/_subnav.html' %}
+
+  <div class="tarjetas-kpi">
+    <div class="kpi"><span class="kpi-valor">{{ total_pedidos }}</span><span class="kpi-texto">Pedidos totales</span></div>
+    <div class="kpi"><span class="kpi-valor">{{ pedidos_hoy }}</span><span class="kpi-texto">Para hoy</span></div>
+    <div class="kpi"><span class="kpi-valor">{{ pedidos_proximos }}</span><span class="kpi-texto">Próximos días</span></div>
+    <div class="kpi"><span class="kpi-valor">{{ platos_servidos }}</span><span class="kpi-texto">Platos pedidos</span></div>
+  </div>
+
+  <h3 class="subtitulo">Platos más pedidos</h3>
+  {% if ranking %}
+    <ul class="ranking">
+      {% for fila in ranking %}
+        <li>
+          <span class="ranking-nombre">{{ fila.plato.nombre }} <small>({{ fila.plato.get_categoria_display }})</small></span>
+          <span class="ranking-barra"><span style="width: {{ fila.porcentaje }}%"></span></span>
+          <span class="ranking-valor">{{ fila.veces }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="texto-ayuda">Todavía no hay pedidos de menús.</p>
+  {% endif %}
+
+  {% if combos %}
+    <h3 class="subtitulo">Combos elegidos</h3>
+    <table class="tabla-panel">
+      <tr><th>Combo</th><th>Pedidos</th></tr>
+      {% for nombre, veces in combos %}
+        <tr><td>{{ nombre }}</td><td>{{ veces }}</td></tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  <p class="texto-ayuda">Menús programados a partir de hoy: {{ menus_proximos }}.</p>
+{% endblock %}

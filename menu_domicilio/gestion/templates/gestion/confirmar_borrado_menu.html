@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block clase_main %}main-estrecho{% endblock %}
+
+{% block content %}
+  <h2>¿Seguro que quieres borrar el {{ menu|lower }}?</h2>
+  <p class="texto-ayuda">Los pedidos ya hechos para ese día no se borran.</p>
+  <form method="POST">
+    {% csrf_token %}
+    <input type="submit" value="Sí, borrar menú" class="btn-peligro">
+    <a href="{% url 'gestion:menus_cocina' %}" class="btn-secundario">Cancelar</a>
+  </form>
+{% endblock %}

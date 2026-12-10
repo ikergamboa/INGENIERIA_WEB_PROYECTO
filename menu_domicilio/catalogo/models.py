@@ -26,3 +26,20 @@ class Plato(models.Model):
 
     def __str__(self):
         return f"{self.nombre}"
+
+class MenuDia(models.Model):
+    # Menú de un día concreto: la cocina elige hasta 3 primeros, 3 segundos y 3 postres
+    MAX_POR_CATEGORIA = 3
+
+    fecha = models.DateField(unique=True, verbose_name="Fecha")
+    platos = models.ManyToManyField(Plato, related_name='menus', verbose_name="Platos del menú")
+
+    class Meta:
+        ordering = ['fecha']
+
+    def platos_de(self, categoria):
+        # Platos de una categoría que todavía tienen stock (los agotados no se muestran)
+        return self.platos.filter(categoria=categoria, num_disponible__gt=0)
+
+    def __str__(self):
+        return f"Menú del {self.fecha:%d/%m/%Y}"

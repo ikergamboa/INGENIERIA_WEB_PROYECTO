@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block clase_main %}main-platos{% endblock %}
+
+{% block content %}
+  <h2>Menú del {{ menu.fecha|date:"d/m/Y" }}</h2>
+  <p class="texto-ayuda">
+    Elige un combo: Primero + Segundo + Postre, Primero + Postre, Primero + Segundo,
+    Segundo + Postre, solo Primero o solo Segundo.
+  </p>
+
+  {% if error == 'combo' %}
+    <p class="aviso-error">Esa combinación no está permitida. Elige uno de los combos de arriba.</p>
+  {% elif error == 'stock' %}
+    <p class="aviso-error">Lo sentimos, alguno de los platos se ha agotado. Elige otro.</p>
+  {% elif error == 'plato' %}
+    <p class="aviso-error">El plato elegido no pertenece a este menú.</p>
+  {% endif %}
+
+  <form method="POST" action="{% url 'pedidos:pedir_menu' menu.fecha.year menu.fecha.month menu.fecha.day %}" id="form-menu">
+    {% csrf_token %}
+
+    {% for seccion in secciones %}
+      <section class="seccion">
+        <h3 class="seccion-titulo">{{ seccion.titulo }}</h3>
+        <ul class="carta">
+          <li>
+            <label class="opcion-menu opcion-sin">
+              <input type="radio" name="{{ seccion.campo }}" value="" checked>
+              <span>{{ seccion.sin }}</span>
+            </label>
+          </li>
+          {% for plato in seccion.platos %}
+            <li>
+              <label class="opcion-menu plato">
+                <input type="radio" name="{{ seccion.campo }}" value="{{ plato.id }}" data-precio="{{ plato.precio|stringformat:'s' }}">
+                <div class="plato-foto">
+                  {% if plato.imagen %}
+                    <img src="{{ plato.imagen.url }}" alt="{{ plato.nombre }}" class="plato-imagen" loading="lazy">
+                  {% endif %}
+                </div>
+                <p class="plato-nombre">{{ plato.nombre }}</p>
+                <div class="plato-info">
+                  <span class="pastilla">{{ plato.calorias }} kcal</span>
+                  <span class="plato-precio">{{ plato.precio }} €</span>
+                </div>
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+
+    <div class="barra-combo">
+      <p id="combo-elegido">Elige al menos un primero o un segundo.</p>
+      {% if user.is_authenticated %}
+        <button type="submit" id="boton-menu" class="btn-grande" disabled>Menú Completo</button>
+      {% else %}
+        <a href="{% url 'gestion:login' %}" class="btn btn-grande">Inicia sesión para pedir</a>
+      {% endif %}
+    </div>
+  </form>
+
+  <a href="{% url 'catalogo:empieza' %}">Volver al calendario</a>
+
+  <!-- JS de los combos: activa el botón "Menú Completo" solo con un combo válido -->
+  <script src="{% static 'js/menu_dia.js' %}"></script>
+{% endblock %}

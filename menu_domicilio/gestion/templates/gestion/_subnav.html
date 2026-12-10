@@ -1,0 +1,11 @@
+<!-- Menú interno del panel de cocina (se incluye en cada página del panel) -->
+<nav class="subnav" aria-label="Secciones del panel de cocina">
+  {% url 'gestion:panel_cocina' as url_platos %}
+  {% url 'gestion:menus_cocina' as url_menus %}
+  {% url 'gestion:pedidos_cocina' as url_pedidos %}
+  {% url 'gestion:cuadro_mando' as url_cuadro %}
+  <a href="{{ url_platos }}" {% if request.path == url_platos %}class="activo"{% endif %}>Platos</a>
+  <a href="{{ url_menus }}" {% if request.path == url_menus %}class="activo"{% endif %}>Menús del día</a>
+  <a href="{{ url_pedidos }}" {% if request.path == url_pedidos %}class="activo"{% endif %}>Pedidos</a>
+  <a href="{{ url_cuadro }}" {% if request.path == url_cuadro %}class="activo"{% endif %}>Cuadro de mando</a>
+</nav>

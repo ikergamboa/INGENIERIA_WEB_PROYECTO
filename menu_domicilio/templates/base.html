@@ -12,16 +12,16 @@
         <nav>
             <ul>
                 <li><a href="{% url 'inicio' %}">Inicio</a></li>
-                <!-- Enlace universal -->
-                <li><a href="{% url 'catalogo:menus_disponibles' %}">Platos Disponibles</a></li>
 
-                {% if user.is_authenticated %}
-                    <!-- Opciones para usuarios logueados -->
-                    <li><a href="{% url 'pedidos:mis_pedidos' %}">Mis Pedidos</a></li>
-                    
-                    {% if user.is_staff %}
-                        <!-- Opción visible solo si es Administrador -->
-                        <li><a href="{% url 'gestion:panel_cocina' %}">Panel de Cocina</a></li>
+                {% if user.is_staff %}
+                    <!-- El administrador solo gestiona: menús, pedidos y cuadro de mando -->
+                    <li><a href="{% url 'gestion:panel_cocina' %}">Panel de Cocina</a></li>
+                {% else %}
+                    <!-- Visitantes y clientes -->
+                    <li><a href="{% url 'catalogo:empieza' %}">Empieza</a></li>
+                    <li><a href="{% url 'catalogo:menus_disponibles' %}">Carta</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'pedidos:mis_pedidos' %}">Mis Pedidos</a></li>
                     {% endif %}
                 {% endif %}
             </ul>
@@ -60,9 +60,14 @@
                 <h3>Navegación</h3>
                 <ul>
                     <li><a href="{% url 'inicio' %}">Inicio</a></li>
-                    <li><a href="{% url 'catalogo:menus_disponibles' %}">Platos disponibles</a></li>
-                    {% if user.is_authenticated %}
-                        <li><a href="{% url 'pedidos:mis_pedidos' %}">Mis pedidos</a></li>
+                    {% if user.is_staff %}
+                        <li><a href="{% url 'gestion:panel_cocina' %}">Panel de Cocina</a></li>
+                    {% else %}
+                        <li><a href="{% url 'catalogo:empieza' %}">Empieza</a></li>
+                        <li><a href="{% url 'catalogo:menus_disponibles' %}">Carta</a></li>
+                        {% if user.is_authenticated %}
+                            <li><a href="{% url 'pedidos:mis_pedidos' %}">Mis pedidos</a></li>
+                        {% endif %}
                     {% endif %}
                 </ul>
             </nav>

@@ -2,6 +2,7 @@
 
 {% block content %}
   <h2>Panel de Cocina (Administración)</h2>
+  {% include 'gestion/_subnav.html' %}
   <a href="{% url 'gestion:crear_plato' %}" class="btn">+ Añadir Nuevo Plato</a>
   <table class="tabla-panel">
     <tr>
