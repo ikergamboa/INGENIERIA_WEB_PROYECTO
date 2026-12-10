@@ -48,8 +48,39 @@
         {% endblock %}
     </main>
 
-    <footer>
-        <p>Prueba footer</p>
+    <footer class="pie">
+        <div class="pie-contenido">
+
+            <section class="pie-marca">
+                <p class="pie-logo">Menu a Domicilio</p>
+                <p>Comida casera preparada cada día y entregada en tu casa. Elige tus primeros, segundos y postres en pocos clics.</p>
+            </section>
+
+            <nav class="pie-columna" aria-label="Navegación del pie">
+                <h3>Navegación</h3>
+                <ul>
+                    <li><a href="{% url 'inicio' %}">Inicio</a></li>
+                    <li><a href="{% url 'catalogo:menus_disponibles' %}">Platos disponibles</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'pedidos:mis_pedidos' %}">Mis pedidos</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+
+            <section class="pie-columna">
+                <h3>Contacto</h3>
+                <address>
+                    <p>San Sebastián, Gipuzkoa</p>
+                    <p><a href="mailto:menudomicilio@deusto.es">menudomicilio@deusto.es</a></p>
+                    <p>Pedidos: lunes a viernes, 9:00 a 20:00</p>
+                </address>
+            </section>
+
+        </div>
+
+        <div class="pie-legal">
+            <p>&copy; {% now "Y" %} Menu a Domicilio. Proyecto de Ingeniería Web.</p>
+        </div>
     </footer>
 </body>
 </html>

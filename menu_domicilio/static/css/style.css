@@ -458,3 +458,76 @@ button:hover,
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* ===== Pie de página (footer) ===== */
+.pie {
+    min-height: 0;               /* anula el min-height: 150px compartido con header */
+    padding: 3rem 2rem 0;
+}
+
+.pie-contenido {
+    max-width: 1300px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.5fr;   /* marca más ancha, navegación y contacto */
+    gap: 3rem;
+    padding-bottom: 2.5rem;
+}
+
+.pie-logo {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.pie-marca p:not(.pie-logo),
+.pie address p {
+    color: #94a3b8;
+    font-size: 0.95rem;
+}
+
+.pie h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    margin-bottom: 1rem;
+}
+
+.pie nav {
+    display: block;              /* anula el display: flex del nav de la cabecera */
+}
+
+.pie ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.pie address {
+    font-style: normal;          /* <address> viene en cursiva por defecto */
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.pie a {
+    color: #cbd5e1;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.pie a:hover {
+    color: #ffd23f;              /* mismo amarillo que las etiquetas de los platos */
+}
+
+.pie-legal {
+    border-top: 1px solid #334155;
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 1.25rem 0;
+    font-size: 0.85rem;
+    color: #64748b;
+}
