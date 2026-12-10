@@ -35,4 +35,160 @@
             {% endif %}
         </div>
     </section>
+
+    <section class="destacado">
+        <div class="destacado-texto">
+            <h2 class="destacado-titulo">Come casero <em>todos los días</em></h2>
+            <p class="destacado-subtitulo">Cocinamos para ti platos caseros, sanos y con todo el sabor.</p>
+            <ul class="destacado-lista">
+                <li>Un menú distinto cada día para que no repitas.</li>
+                <li>Pide en pocos clics y olvídate de cocinar.</li>
+            </ul>
+            {% if user.is_staff %}
+                <a href="{% url 'gestion:panel_cocina' %}" class="btn btn-destacado">Ir al panel de cocina</a>
+            {% else %}
+                <a href="{% url 'catalogo:empieza' %}" class="btn btn-destacado">Empieza ahora</a>
+            {% endif %}
+        </div>
+        <div class="destacado-foto">
+            <img src="{% static 'img/destacado_inicio.jpg' %}" alt="Plato de espaguetis a la carbonara">
+        </div>
+    </section>
 {%endblock %}
+
+{% block despues_main %}
+
+    <section class="ventajas">
+        <h2 class="ventajas-titulo">Comida casera, <em>sin complicarte</em></h2>
+        <p class="ventajas-subtitulo">Tú eliges el día y el menú. Nosotros cocinamos.</p>
+
+        <div class="ventajas-contenido">
+            <div class="ventajas-foto">
+                <img src="{% static 'img/plato_destacado.png' %}" alt="Plato de lasaña casera">
+                <span class="ventajas-etiqueta etiqueta-1"><span aria-hidden="true">👩‍🍳</span> Cocina casera</span>
+                <span class="ventajas-etiqueta etiqueta-2"><span aria-hidden="true">🔄</span> Menú nuevo cada día</span>
+                <span class="ventajas-etiqueta etiqueta-3"><span aria-hidden="true">🏠</span> Directo a tu casa</span>
+            </div>
+
+            <ul class="ventajas-lista">
+                <li><span class="ventajas-icono" aria-hidden="true">📅</span> Elige en el calendario el día en que quieres recibir tu comida.</li>
+                <li><span class="ventajas-icono" aria-hidden="true">🍽️</span> Cada día, un menú distinto con primeros, segundos, postres y bebidas.</li>
+                <li><span class="ventajas-icono" aria-hidden="true">🥗</span> Monta tu combo a tu gusto: puedes pedir varios platos de cada tipo.</li>
+                <li><span class="ventajas-icono" aria-hidden="true">📋</span> Consulta todos tus pedidos, ordenados por día, en Mis pedidos.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="resenas">
+        <div class="resenas-cabecera">
+            <h2>Lo que dicen nuestros clientes</h2>
+            <div class="resenas-flechas">
+                <button type="button" class="resenas-flecha" data-dir="-1" aria-label="Reseñas anteriores">&#8249;</button>
+                <button type="button" class="resenas-flecha" data-dir="1" aria-label="Reseñas siguientes">&#8250;</button>
+            </div>
+        </div>
+        <ul class="resenas-lista">
+            <li class="resena">
+                <p class="resena-texto">"Me ha sorprendido lo fácil que es organizar las comidas de la semana. Elijo el día, marco los platos y listo."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="5 de 5 estrellas">★★★★★</span>
+                    <div>
+                        <p class="resena-autor">M. A.</p>
+                        <p class="resena-fecha">Noviembre 2026</p>
+                    </div>
+                </div>
+            </li>
+            <li class="resena">
+                <p class="resena-texto">"Platos caseros, bien cocinados y con buen sabor. Nos encantan a toda la familia, sobre todo la lasaña."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="5 de 5 estrellas">★★★★★</span>
+                    <div>
+                        <p class="resena-autor">A. G.</p>
+                        <p class="resena-fecha">Octubre 2026</p>
+                    </div>
+                </div>
+            </li>
+            <li class="resena">
+                <p class="resena-texto">"Las raciones son generosas y el menú cambia cada día, así que no te aburres. Muy buena relación calidad-precio."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="5 de 5 estrellas">★★★★★</span>
+                    <div>
+                        <p class="resena-autor">S. R. C.</p>
+                        <p class="resena-fecha">Octubre 2026</p>
+                    </div>
+                </div>
+            </li>
+            <li class="resena">
+                <p class="resena-texto">"Lo uso entre semana cuando no me da tiempo a cocinar. La comida llega bien y se nota que es fresca."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="5 de 5 estrellas">★★★★★</span>
+                    <div>
+                        <p class="resena-autor">K. J.</p>
+                        <p class="resena-fecha">Septiembre 2026</p>
+                    </div>
+                </div>
+            </li>
+            <li class="resena">
+                <p class="resena-texto">"Me gusta poder combinar primeros, segundos y postre a mi gusto. Echaría en falta alguna opción vegana más."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="4 de 5 estrellas">★★★★☆</span>
+                    <div>
+                        <p class="resena-autor">L. M.</p>
+                        <p class="resena-fecha">Septiembre 2026</p>
+                    </div>
+                </div>
+            </li>
+            <li class="resena">
+                <p class="resena-texto">"Desde Mis pedidos veo todo lo que he pedido cada día. Muy cómodo y muy claro."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="5 de 5 estrellas">★★★★★</span>
+                    <div>
+                        <p class="resena-autor">J. P. E.</p>
+                        <p class="resena-fecha">Agosto 2026</p>
+                    </div>
+                </div>
+            </li>
+            <li class="resena">
+                <p class="resena-texto">"Pedimos para la oficina un par de veces por semana. Puntuales y siempre con buena pinta."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="5 de 5 estrellas">★★★★★</span>
+                    <div>
+                        <p class="resena-autor">N. O.</p>
+                        <p class="resena-fecha">Julio 2026</p>
+                    </div>
+                </div>
+            </li>
+            <li class="resena">
+                <p class="resena-texto">"La tortilla de patatas está de diez. Repetiré seguro."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="5 de 5 estrellas">★★★★★</span>
+                    <div>
+                        <p class="resena-autor">I. Z.</p>
+                        <p class="resena-fecha">Junio 2026</p>
+                    </div>
+                </div>
+            </li>
+            <li class="resena">
+                <p class="resena-texto">"Buena comida y la web es muy sencilla de usar. Solo mejoraría el horario de reparto."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="4 de 5 estrellas">★★★★☆</span>
+                    <div>
+                        <p class="resena-autor">E. B.</p>
+                        <p class="resena-fecha">Mayo 2026</p>
+                    </div>
+                </div>
+            </li>
+            <li class="resena">
+                <p class="resena-texto">"Comida sana sin tener que pensar qué cocinar. Para mí ha sido un cambio enorme en el día a día."</p>
+                <div class="resena-pie">
+                    <span class="resena-estrellas" aria-label="5 de 5 estrellas">★★★★★</span>
+                    <div>
+                        <p class="resena-autor">R. U.</p>
+                        <p class="resena-fecha">Abril 2026</p>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </section>
+    <script src="{% static 'js/resenas.js' %}"></script>
+{% endblock %}
