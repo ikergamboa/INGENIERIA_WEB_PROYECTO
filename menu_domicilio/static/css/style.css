@@ -1715,3 +1715,287 @@ main > #form-carta {
     background: #dbeafe;
     color: #1e3a8a;
 }
+
+/* Cualquier elemento con el atributo hidden queda oculto aunque otra regla le dé display
+   (por ejemplo el texto del ahorro del menú del día o el selector de cantidad) */
+[hidden] {
+    display: none !important;
+}
+
+/* ================================================================
+   DISEÑO RESPONSIVE (tablet y móvil)
+   ================================================================ */
+
+/* Botón ☰ del menú: solo se ve en pantallas pequeñas */
+.menu-boton {
+    display: none;
+}
+
+/* ---------- Tablet (hasta 900px) ---------- */
+@media (max-width: 900px) {
+    main {
+        width: calc(100% - 2rem);
+    }
+
+    .columnas-menu,
+    .tarjetas-kpi {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pie-contenido {
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .pie-marca {
+        grid-column: 1 / -1;
+    }
+
+    /* Las tablas de la cocina se desplazan en horizontal dentro de su recuadro */
+    .tabla-panel {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .inicio-video {
+        height: 520px;
+    }
+
+    .portada-texto {
+        left: 6%;
+        right: 6%;
+    }
+
+    .portada-texto h2 {
+        font-size: 2.4rem;
+    }
+}
+
+/* ---------- Cabecera con menú desplegable (hasta 800px) ---------- */
+@media (max-width: 800px) {
+    header {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+    }
+
+    header h1 {
+        font-size: 1.35rem;
+    }
+
+    .menu-boton {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        background: transparent;
+        color: #2b2b2b;
+        border: 1px solid #d6d3cc;
+        border-radius: 10px;
+        font-size: 1.4rem;
+        line-height: 1;
+    }
+
+    .menu-boton:hover {
+        background: #f0eeea;
+    }
+
+    /* El menú queda oculto hasta pulsar ☰ */
+    header nav {
+        display: none;
+        flex: 0 0 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        padding: 0.5rem 0 0.75rem;
+        border-top: 1px solid #ebe8e2;
+    }
+
+    header.menu-abierto nav {
+        display: flex;
+    }
+
+    header nav ul {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+
+    header nav ul li a,
+    header nav ul li span {
+        display: inline-block;
+        padding: 0.45rem 0;
+    }
+
+    header nav ul:last-child li:last-child a {
+        padding: 0.4rem 1rem;
+    }
+
+    .pasos {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- Móvil (hasta 600px) ---------- */
+@media (max-width: 600px) {
+    main {
+        width: calc(100% - 1rem);
+        margin: 1rem auto;
+        padding: 1.25rem 1rem;
+    }
+
+    h2 {
+        font-size: 1.35rem;
+    }
+
+    /* Portada del inicio */
+    .inicio-video {
+        height: 420px;
+    }
+
+    .portada-texto h2 {
+        font-size: 1.9rem;
+    }
+
+    .portada-texto p {
+        font-size: 1.05rem;
+    }
+
+    .destacado {
+        margin: 4rem 0 3rem;
+    }
+
+    .destacado-titulo {
+        font-size: 2rem;
+    }
+
+    .resenas {
+        padding: 4rem 1.25rem 3rem;
+    }
+
+    /* Platos en dos columnas más estrechas */
+    .carta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .plato-info {
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    .plato-nombre {
+        font-size: 0.95rem;
+    }
+
+    .opcion-sin {
+        min-height: 80px;
+    }
+
+    .selector-cantidad button,
+    .stock-ajax button {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    /* Barra del pedido: elementos uno debajo de otro y botón a todo el ancho */
+    .barra-combo {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.6rem;
+        padding: 0.75rem 1rem;
+        font-size: 0.9rem;
+        margin: 1.5rem 0 1rem;
+    }
+
+    .barra-combo p {
+        margin: 0;
+    }
+
+    .barra-combo button,
+    .barra-combo .btn {
+        width: 100%;
+        text-align: center;
+        padding: 0.6rem 1rem;
+    }
+
+    /* Carta: resumen arriba; fecha y botón en la misma fila */
+    .barra-carta {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+    }
+
+    .barra-carta > p {
+        grid-column: 1 / -1;
+    }
+
+    .barra-carta .fecha-entrega input {
+        width: 100%;
+        min-width: 0;
+        padding: 0.4rem;
+    }
+
+    .barra-carta button {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    .ahorro {
+        display: block;
+        margin: 0.25rem 0 0;
+    }
+
+    /* Oferta del menú del día */
+    .oferta-menu {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem 1.25rem;
+    }
+
+    .oferta-incluye {
+        justify-content: center;
+    }
+
+    .oferta-precio {
+        width: 125px;
+        height: 125px;
+    }
+
+    .oferta-precio-valor {
+        font-size: 1.7rem;
+    }
+
+    /* Panel de cocina */
+    .columnas-menu {
+        grid-template-columns: 1fr;
+    }
+
+    .campo-fecha {
+        max-width: none;
+    }
+
+    .tabla-panel th,
+    .tabla-panel td {
+        padding: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    /* Resumen de un pedido */
+    .resumen-platos li {
+        flex-wrap: wrap;
+    }
+
+    /* Pie de página en una sola columna */
+    .pie {
+        padding: 2.5rem 1.25rem 0;
+    }
+
+    .pie-contenido {
+        grid-template-columns: 1fr;
+    }
+}

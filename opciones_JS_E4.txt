@@ -52,6 +52,8 @@ Funcionamiento:
   menú (hasta 2 platos entre primeros y segundos, 1 postre y 1 bebida; opción "Sin ..."),
   aviso al intentar pasar del límite, resumen del menú, cuánto se ahorra frente a pedir los
   platos sueltos y activación del botón "Pedir ya".
+- static/js/menu_movil.js: en todas las páginas, en pantallas pequeñas, el botón ☰ de la
+  cabecera abre y cierra el menú de navegación (la web es responsive).
 - static/js/carta_pedido.js: en la Carta, botones + / − para pedir platos sueltos, total del
   pedido y comprobación del formulario antes de enviarlo (al menos un plato y una fecha de
   entrega que no sea anterior a hoy).

@@ -3,13 +3,17 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <!-- Necesario para que en el móvil la página se adapte al ancho de la pantalla -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Menú a Domicilio</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <header>
         <h1>Menu a Domicilio</h1>
-        <nav>
+        <!-- Botón del menú en móvil (lo controla static/js/menu_movil.js) -->
+        <button type="button" class="menu-boton" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">☰</button>
+        <nav id="menu-principal">
             <ul>
                 <li><a href="{% url 'inicio' %}">Inicio</a></li>
 
@@ -90,5 +94,7 @@
             <p>&copy; {% now "Y" %} Menu a Domicilio. Proyecto de Ingeniería Web.</p>
         </div>
     </footer>
+
+    <script src="{% static 'js/menu_movil.js' %}"></script>
 </body>
 </html>
