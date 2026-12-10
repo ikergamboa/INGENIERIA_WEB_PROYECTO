@@ -2,9 +2,8 @@
 
 {% block content %}
   <h2>Panel de Cocina (Administración)</h2>
-  <a href="{% url 'gestion:crear_plato' %}">+ Añadir Nuevo Plato</a>
-  <br><br>
-  <table border="1" cellpadding="5">
+  <a href="{% url 'gestion:crear_plato' %}" class="btn">+ Añadir Nuevo Plato</a>
+  <table class="tabla-panel">
     <tr>
       <th>Nombre</th>
       <th>Categoría</th>
@@ -14,11 +13,11 @@
     {% for plato in platos %}
       <tr>
         <td>{{ plato.nombre }}</td>
-        <td>{{ plato.categoria }}</td>
+        <td><span class="pastilla">{{ plato.categoria }}</span></td>
         <td>{{ plato.num_disponible }}</td>
         <td>
-          <a href="{% url 'gestion:editar_plato' plato.id %}">Editar</a> | 
-          <a href="{% url 'gestion:borrar_plato' plato.id %}">Borrar</a>
+          <a href="{% url 'gestion:editar_plato' plato.id %}" class="accion">Editar</a>
+          <a href="{% url 'gestion:borrar_plato' plato.id %}" class="accion accion-borrar">Borrar</a>
         </td>
       </tr>
     {% endfor %}

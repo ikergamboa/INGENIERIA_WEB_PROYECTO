@@ -531,3 +531,264 @@ button:hover,
     font-size: 0.85rem;
     color: #64748b;
 }
+
+/* ==========================================================
+   Mejoras estéticas (solo apariencia)
+   ========================================================== */
+
+/* Cabecera más compacta y fija arriba al hacer scroll */
+header {
+    min-height: 0;
+    padding: 1.1rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+header h1 {
+    font-size: 1.6rem;
+}
+
+nav a:hover {
+    color: #ffd23f;
+}
+
+/* Último enlace de la derecha (Registrarse / Cerrar Sesión) como botón */
+header nav ul:last-child li:last-child a {
+    border: 1px solid #ffd23f;
+    color: #ffd23f;
+    padding: 0.4rem 1rem;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+header nav ul:last-child li:last-child a:hover {
+    background-color: #ffd23f;
+    color: #1e293b;
+}
+
+/* Transiciones suaves en botones */
+input[type="submit"],
+button,
+.btn {
+    border-radius: 6px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+input[type="submit"]:active,
+button:active,
+.btn:active {
+    transform: translateY(1px);
+}
+
+/* Portada de inicio: texto encima del vídeo */
+.portada {
+    position: relative;
+    background-color: #1e293b;
+}
+
+.portada::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.15));
+}
+
+.portada-texto {
+    position: absolute;
+    top: 50%;
+    left: 8%;
+    transform: translateY(-50%);
+    max-width: 34rem;
+    color: #ffffff;
+    z-index: 1;
+}
+
+.portada-texto h2 {
+    color: #ffffff;
+    font-size: 3rem;
+    line-height: 1.15;
+    border-bottom: none;
+    margin-bottom: 1rem;
+}
+
+.portada-texto p {
+    font-size: 1.25rem;
+    color: #e2e8f0;
+    margin-bottom: 2rem;
+}
+
+.btn-grande {
+    padding: 0.85rem 1.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    background-color: #ffd23f;
+    color: #1e293b;
+}
+
+.btn-grande:hover {
+    background-color: #facc15;
+}
+
+.portada-texto .btn-grande {
+    color: #1e293b;
+}
+
+/* Inicio: pasos de "¿Cómo funciona?" */
+.pasos {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+}
+
+.pasos li {
+    text-align: center;
+    padding: 1rem;
+}
+
+.pasos h3 {
+    color: #0f172a;
+    margin: 0.75rem 0 0.4rem;
+}
+
+.pasos p {
+    color: #64748b;
+}
+
+.paso-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background-color: #ffd23f;
+    color: #1e293b;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+/* Formularios: tarjeta más estrecha y centrada */
+.main-estrecho {
+    max-width: 520px;
+    margin-top: 3rem;
+    margin-bottom: 3rem;
+    padding: 2.5rem;
+}
+
+.main-estrecho > form {
+    max-width: none;
+}
+
+.main-estrecho input[type="submit"],
+.main-estrecho form button {
+    width: 100%;
+    padding: 0.75rem;
+    font-size: 1rem;
+}
+
+.main-estrecho > p {
+    margin-top: 1.25rem;
+    text-align: center;
+    color: #64748b;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.btn-secundario {
+    display: block;
+    margin-top: 0.75rem;
+    text-align: center;
+    color: #64748b;
+}
+
+input.btn-peligro {
+    background-color: #dc2626;
+}
+
+input.btn-peligro:hover {
+    background-color: #b91c1c;
+}
+
+/* Panel de cocina */
+.tabla-panel {
+    margin-top: 1.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.tabla-panel,
+.tabla-panel th,
+.tabla-panel td {
+    border: none;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.tabla-panel tr:nth-child(even) td {
+    background-color: #f8fafc;
+}
+
+.tabla-panel tr:hover td {
+    background-color: #eff6ff;
+}
+
+.tabla-panel th {
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+}
+
+.accion {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    margin-right: 0.25rem;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    text-decoration: none;
+}
+
+main a.accion:hover {
+    background-color: #2563eb;
+    color: #ffffff;
+}
+
+main a.accion-borrar {
+    border-color: #dc2626;
+    color: #dc2626;
+}
+
+main a.accion-borrar:hover {
+    background-color: #dc2626;
+    color: #ffffff;
+}
+
+/* Mis pedidos: la tarjeta se eleva al pasar el ratón */
+.pedido-tarjeta {
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pedido-tarjeta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+}
+
+select {
+    background-color: #ffffff;
+}
+
+input[type="file"] {
+    margin-bottom: 1rem;
+}

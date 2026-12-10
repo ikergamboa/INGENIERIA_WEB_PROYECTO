@@ -1,10 +1,12 @@
 {% extends 'base.html' %}
 
+{% block clase_main %}main-estrecho{% endblock %}
+
 {% block content %}
   <h2>¿Estás seguro de que deseas eliminar el plato "{{ plato.nombre }}"?</h2>
   <form method="POST">
     {% csrf_token %}
-    <input type="submit" value="Sí, eliminar">
-    <a href="{% url 'gestion:panel_cocina' %}">Cancelar</a>
+    <input type="submit" value="Sí, eliminar" class="btn-peligro">
+    <a href="{% url 'gestion:panel_cocina' %}" class="btn-secundario">Cancelar</a>
   </form>
 {% endblock %}
