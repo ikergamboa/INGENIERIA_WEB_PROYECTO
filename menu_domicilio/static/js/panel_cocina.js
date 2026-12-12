@@ -7,11 +7,16 @@ const tabla = document.querySelector('#tabla-platos');
 const mensaje = document.querySelector('#mensaje-panel');
 const csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
 
-// Muestra un aviso encima de la tabla (verde si ha ido bien, rojo si hay error)
+// Muestra un aviso encima de la tabla (solo se usa para los errores, en rojo)
 function avisar(texto, esError) {
   mensaje.textContent = texto;
   mensaje.classList.remove('oculto');
   mensaje.classList.toggle('mensaje-error', esError);
+}
+
+// Si la operación ha ido bien no mostramos aviso: quitamos el de un error anterior, si lo había
+function ocultarAviso() {
+  mensaje.classList.add('oculto');
 }
 
 // Envía una petición AJAX con JSON y devuelve la respuesta del servidor ya convertida a objeto
@@ -49,7 +54,7 @@ async function cambiarStock(fila, cambio) {
     valor.classList.remove('stock-cambiado');
     void valor.offsetWidth;
     valor.classList.add('stock-cambiado');
-    avisar('Stock de "' + fila.dataset.nombre + '": ' + json.num_disponible + ' unidades.', false);
+    ocultarAviso();
   } catch (error) {
     avisar(error.message, true);
   } finally {
@@ -74,7 +79,7 @@ async function borrarPlato(fila) {
         document.querySelector('#fila-vacia').classList.remove('oculto');
       }
     }, 400);
-    avisar(json.mensaje, false);
+    ocultarAviso();
   } catch (error) {
     avisar(error.message, true);
   }

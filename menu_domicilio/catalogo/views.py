@@ -3,12 +3,26 @@
 import calendar
 from datetime import date
 
+from django.db.models import Count, Q
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from django.views.generic import ListView
 
 from .models import Plato, MenuDia
 from pedidos.models import PedidoMenu
+
+# Mínimo de platos distintos con stock (entre primeros y segundos) para que un menú se pueda pedir
+MIN_PRINCIPALES_CON_STOCK = 2
+
+
+def menus_pedibles(menus):
+    # Deja solo los menús con al menos 2 platos distintos con stock entre primeros y segundos
+    # (2 primeros, 2 segundos o 1 primero y 1 segundo). Lo cuenta la base de datos en una sola consulta.
+    return menus.annotate(principales_con_stock=Count(
+        'platos',
+        filter=Q(platos__categoria__in=['PRIMERO', 'SEGUNDO'], platos__num_disponible__gt=0),
+        distinct=True,
+    )).filter(principales_con_stock__gte=MIN_PRINCIPALES_CON_STOCK)
 
 MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
          'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
@@ -73,8 +87,9 @@ def empieza(request):
     anterior = date(primer_dia.year - 1, 12, 1) if primer_dia.month == 1 else date(primer_dia.year, primer_dia.month - 1, 1)
     siguiente = date(primer_dia.year + 1, 1, 1) if primer_dia.month == 12 else date(primer_dia.year, primer_dia.month + 1, 1)
 
+    # Solo se marcan los días cuyo menú se puede pedir (ver menus_pedibles)
     fechas_con_menu = set(
-        MenuDia.objects.filter(fecha__year=primer_dia.year, fecha__month=primer_dia.month, fecha__gte=hoy)
+        menus_pedibles(MenuDia.objects.filter(fecha__year=primer_dia.year, fecha__month=primer_dia.month, fecha__gte=hoy))
         .values_list('fecha', flat=True)
     )
 
@@ -91,7 +106,7 @@ def empieza(request):
             for dia in semana
         ])
 
-    proximos = MenuDia.objects.filter(fecha__gte=hoy)[:5]
+    proximos = menus_pedibles(MenuDia.objects.filter(fecha__gte=hoy))[:5]
 
     return render(request, 'Catalogo/empieza.html', {
         'titulo_mes': f"{MESES[primer_dia.month - 1]} {primer_dia.year}",
