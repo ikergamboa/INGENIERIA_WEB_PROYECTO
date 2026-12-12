@@ -16,7 +16,9 @@ class Plato(models.Model):
     nombre = models.CharField(max_length=100, verbose_name="Nombre")
     descripcion = models.TextField(blank=True, null=True, verbose_name="Descripción")
     categoria = models.CharField(max_length=20, choices=CATEGORIAS, verbose_name="Categoría")
-    precio = models.DecimalField(max_digits=6, decimal_places=2, verbose_name="Precio (€)")
+    # El precio no puede ser negativo (vale para todos los formularios, también el de /admin/)
+    precio = models.DecimalField(max_digits=6, decimal_places=2, verbose_name="Precio (€)",
+                                 validators=[MinValueValidator(Decimal('0'), message="El precio no puede ser negativo.")])
     calorias = models.PositiveIntegerField(verbose_name="Calorías (kcal)")
     num_disponible = models.PositiveIntegerField(default=0, verbose_name="Número disponible")
     # es obligatorio poner la imagen

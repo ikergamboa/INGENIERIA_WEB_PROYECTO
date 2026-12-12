@@ -1,4 +1,5 @@
 from django import forms
+from django.utils import timezone
 from catalogo.models import Plato, MenuDia
 
 class RegistroForm(forms.Form):
@@ -50,6 +51,13 @@ class MenuDiaForm(forms.ModelForm):
         else:
             # En un menú nuevo salen todas las bebidas marcadas; la cocina quita las que no quiera
             self.fields['bebidas'].initial = Plato.objects.filter(categoria='BEBIDA')
+
+    def clean_fecha(self):
+        # No se puede programar un menú para un día que ya ha pasado
+        fecha = self.cleaned_data['fecha']
+        if fecha < timezone.localdate():
+            raise forms.ValidationError("La fecha no puede ser anterior a hoy.")
+        return fecha
 
     def clean(self):
         datos = super().clean()

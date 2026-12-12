@@ -31,7 +31,7 @@
             {% if user.is_staff %}
                 <a href="{% url 'gestion:panel_cocina' %}" class="btn btn-grande">Ir al panel de cocina</a>
             {% else %}
-                <a href="{% url 'catalogo:empieza' %}" class="btn btn-grande">Empieza</a>
+                <a href="{% url 'catalogo:menus_disponibles' %}" class="btn btn-grande">Carta</a>
             {% endif %}
         </div>
     </section>

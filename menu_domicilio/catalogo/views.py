@@ -61,6 +61,10 @@ def empieza(request):
     try:
         anio = int(request.GET.get('anio', hoy.year))
         mes = int(request.GET.get('mes', hoy.month))
+        # Si alguien pone a mano un año fuera de rango, mostramos el mes actual
+        # (con años extremos, el mes anterior o el siguiente se salen de lo que admite Python)
+        if not 2000 <= anio <= 2100:
+            raise ValueError
         primer_dia = date(anio, mes, 1)
     except ValueError:
         primer_dia = date(hoy.year, hoy.month, 1)

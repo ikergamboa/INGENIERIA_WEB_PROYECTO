@@ -17,7 +17,7 @@ body {
 
 /* Cabecera y Barra de navegación */
 header, footer {
-    background: #3a3a35;
+    background: #1a3326;
     color: #ffffff;
     padding: 1rem 2rem;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -73,14 +73,14 @@ nav span {
 /* Contenido Principal */
 
 body {
-    background-color: #f0eeea;
+    background-color: #ebe5dc;
 }
 
 main {
     width: 100%;
     max-width: 900px;
     margin: 2rem auto;
-    background: #ffffff;
+    background: #fbf8f3;
     padding: 2rem;
     border-radius: 8px;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
@@ -109,7 +109,7 @@ ul {
 }
 
 main > ul > li {
-    background: #ffffff;
+    background: #fbf8f3;
     border: 1px solid #e2e8f0;
     border-left: 4px solid #e8483f;
     border-radius: 10px;
@@ -136,7 +136,7 @@ main > ul > li {
     border: 1px solid #e2e8f0;
     border-left: 4px solid #e8483f;
     border-radius: 10px;
-    background: #ffffff;
+    background: #fbf8f3;
     color: inherit;
     font: inherit;
     text-align: left;
@@ -286,7 +286,7 @@ button:hover,
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #ffffff;
+    background: #fbf8f3;
     padding: 4px 4px 4px 10px;
     border-radius: 999px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
@@ -328,7 +328,7 @@ button:hover,
 }
 
 .pastilla {
-    background: #ffffff;
+    background: #fbf8f3;
     border: 1px solid #e2e8f0;
     border-radius: 6px;
     padding: 2px 8px;
@@ -379,7 +379,7 @@ button:hover,
 }
 
 .filtro {
-    background: #ffffff;
+    background: #fbf8f3;
     color: #1e293b;
     border: 1px solid #cbd5e1;
     border-radius: 999px;
@@ -391,9 +391,9 @@ button:hover,
 }
 
 .filtro.activo {
-    background: #3a3a35;
+    background: #1a3326;
     color: #ffffff;
-    border-color: #3a3a35;
+    border-color: #1a3326;
 }
 /* Buscador del catálogo */
 .buscador {
@@ -410,7 +410,7 @@ button:hover,
     padding: 0.9rem 1rem;
     border: 1px solid #cbd5e1;
     border-radius: 10px;
-    background: #ffffff;
+    background: #fbf8f3;
     color: #1e293b;
     font: inherit;
 }
@@ -564,7 +564,7 @@ header nav ul:last-child li:last-child a {
 
 header nav ul:last-child li:last-child a:hover {
     background-color: #ffc928;
-    color: #3a3a35;
+    color: #1a3326;
 }
 
 /* Transiciones suaves en botones */
@@ -584,7 +584,7 @@ button:active,
 /* Portada de inicio: texto encima del vídeo */
 .portada {
     position: relative;
-    background-color: #3a3a35;
+    background-color: #1a3326;
 }
 
 .portada::after {
@@ -786,7 +786,7 @@ main a.accion-borrar:hover {
 }
 
 select {
-    background-color: #ffffff;
+    background-color: #fbf8f3;
 }
 
 input[type="file"] {
@@ -996,7 +996,7 @@ main > ul.proximos-menus > li {
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    background: #3a3a35;
+    background: #1a3326;
     color: #ffffff;
     padding: 1rem 1.5rem;
     border-radius: 12px;
@@ -1074,7 +1074,7 @@ main .subnav a {
 
 main .subnav a.activo,
 main .subnav a:hover {
-    background-color: #3a3a35;
+    background-color: #1a3326;
     color: #ffffff;
 }
 
@@ -1260,7 +1260,7 @@ main > ul.ranking > li {
     height: 2.5rem;
     border-radius: 50%;
     border: 1px solid #cbd5e1;
-    background: #ffffff;
+    background: #fbf8f3;
     color: #1e293b;
     font-size: 1.6rem;
     line-height: 1;
@@ -1285,7 +1285,7 @@ main > ul.ranking > li {
     flex-direction: column;
     justify-content: space-between;
     gap: 1.5rem;
-    background: #ffffff;
+    background: #fbf8f3;
     border: 1px solid #e2e8f0;
     border-radius: 24px;
     padding: 1.75rem;
@@ -1363,7 +1363,7 @@ main > ul.ranking > li {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    background: #ffffff;
+    background: #fbf8f3;
     color: #1e293b;
     font-weight: 500;
     padding: 0.6rem 1rem;
@@ -1454,11 +1454,11 @@ footer.pie {
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1.5px solid #3a3a35;
+    border: 1.5px solid #1a3326;
     border-radius: 50%;
     font-size: 0.75rem;
     font-weight: 700;
-    color: #3a3a35;
+    color: #1a3326;
 }
 .btn-destacado {
     display: inline-block;
@@ -1497,13 +1497,13 @@ main a.btn-destacado,
    Fondo gris cálido, coral, amarillo y gris carbón
    ================================================================ */
 body {
-    background-color: #f0eeea;
+    background-color: #ebe5dc;
     color: #2b2b2b;
 }
 
 /* Cabecera blanca con el nombre en coral */
 header {
-    background: #ffffff;
+    background: #fbf8f3;
     color: #2b2b2b;
 }
 header h1 {
@@ -1523,8 +1523,8 @@ header nav ul:last-child li:last-child a {
     color: #2b2b2b;
 }
 header nav ul:last-child li:last-child a:hover {
-    background-color: #3a3a35;
-    border-color: #3a3a35;
+    background-color: #1a3326;
+    border-color: #1a3326;
     color: #ffffff;
 }
 
@@ -1539,7 +1539,7 @@ header nav ul:last-child li:last-child a:hover {
 
 /* Ventajas: franja gris carbón */
 .ventajas {
-    background: #3a3a35;
+    background: #1a3326;
 }
 .ventajas-titulo {
     text-shadow: none;
@@ -1551,11 +1551,11 @@ header nav ul:last-child li:last-child a:hover {
     color: #e8e4de;
 }
 .ventajas-lista {
-    background: #ffffff;
+    background: #fbf8f3;
     box-shadow: none;
 }
 .ventajas-icono {
-    background: #f0eeea;
+    background: #ebe5dc;
 }
 
 /* Reseñas sobre el fondo claro */
@@ -1565,7 +1565,7 @@ header nav ul:last-child li:last-child a:hover {
 
 /* Footer gris carbón */
 footer.pie {
-    background: #3a3a35;
+    background: #1a3326;
 }
 
 /* ---------- Menú del día: precio cerrado destacado como oferta ---------- */
@@ -1801,7 +1801,7 @@ main > #form-carta {
     }
 
     .menu-boton:hover {
-        background: #f0eeea;
+        background: #ebe5dc;
     }
 
     /* El menú queda oculto hasta pulsar ☰ */
@@ -1999,3 +1999,160 @@ main > #form-carta {
         grid-template-columns: 1fr;
     }
 }
+
+/* ---------- Menos blanco y más profundidad al principio de Inicio ---------- */
+/* Cabecera en un crema algo más tostado, con una línea coral fina debajo */
+header {
+    background: #f3ebdf;
+    border-bottom: 3px solid #e8483f;
+}
+/* "Come casero": franja de color arena con dos manchas suaves de color detrás */
+.destacado {
+    margin: 0;
+    padding-top: 6rem;
+    padding-bottom: 6rem;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(255, 201, 40, 0.28), transparent 32%),
+        radial-gradient(circle at 45% 95%, rgba(232, 72, 63, 0.14), transparent 38%),
+        #efe1d1;
+}
+/* Cuadro de "¿Cómo funciona?" (solo en Inicio, justo después de la franja) */
+.destacado + main {
+    margin-top: 5rem;
+    box-shadow: 0 10px 30px rgba(60, 40, 20, 0.08);
+}
+
+/* ---------- Fondo arena (el de "Come casero") en el resto de la página ---------- */
+body {
+    background-color: #efe1d1;
+}
+.resenas {
+    background:
+        radial-gradient(circle at 88% 15%, rgba(255, 201, 40, 0.28), transparent 32%),
+        radial-gradient(circle at 10% 90%, rgba(232, 72, 63, 0.14), transparent 38%),
+        #efe1d1;
+}
+
+/* ---------- Cabecera del mismo gris carbón que el footer ---------- */
+header {
+    background: #1a3326;
+    color: #f3ebdf;
+    border-bottom: none;
+}
+nav a {
+    color: #f3ebdf;
+}
+nav a:hover {
+    color: #ffc928;
+}
+nav span {
+    color: #b8b0a5;
+}
+header nav ul:last-child li:last-child a {
+    border: 1px solid #ffc928;
+    color: #ffc928;
+}
+header nav ul:last-child li:last-child a:hover {
+    background-color: #ffc928;
+    border-color: #ffc928;
+    color: #1a3326;
+}
+
+/* ---------- Transición fluida entre "Come casero" y "¿Cómo funciona?" ---------- */
+/* La franja usa el mismo arena que el resto de la página y las manchas de color
+   se desvanecen antes de llegar al borde, así no se ve ningún corte. */
+.destacado {
+    position: relative;
+    background:
+        radial-gradient(ellipse 35% 45% at 15% 30%, rgba(255, 201, 40, 0.26), transparent 70%),
+        radial-gradient(ellipse 30% 40% at 45% 75%, rgba(232, 72, 63, 0.12), transparent 70%),
+        transparent;
+}
+/* Mancha amarilla suave que nace detrás de "¿Cómo funciona?" y une las dos partes */
+.destacado::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -14rem;
+    width: 60rem;
+    height: 26rem;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(255, 201, 40, 0.16), transparent 70%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Más espacio entre el vídeo de portada y "Come casero" */
+.destacado {
+    padding-top: 10rem;
+}
+
+/* ---------- Mis pedidos: tarjetas sin la franja de color a la izquierda ---------- */
+.pedido-tarjeta {
+    border-left: 1px solid #e2e8f0;
+}
+.pedido-tarjeta:hover {
+    border-color: #e2e8f0;
+}
+
+/* ---------- Empieza: calendario con más contraste ---------- */
+.calendario {
+    background: #efe1d1;
+    border: 1px solid #dfc9b2;
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+.calendario-cabecera h3 {
+    color: #1a3326;
+}
+main a.calendario-flecha,
+.calendario-flecha {
+    color: #1a3326;
+}
+.calendario-dia-semana {
+    color: #5c544a;
+}
+.calendario-dia {
+    background-color: #fbf8f3;
+    color: #5c544a;
+    border: 1px solid #e3d3c1;
+}
+main a.calendario-dia.con-menu {
+    border-color: #e0a800;
+    box-shadow: 0 2px 6px rgba(120, 80, 0, 0.18);
+}
+
+/* ---------- Fondo uniforme en un pastel cálido (sin manchas de color) ---------- */
+body {
+    background-color: #f5e4d1;
+}
+.destacado,
+.resenas {
+    background: #f5e4d1;
+}
+.destacado::after {
+    display: none;
+}
+.calendario {
+    background: #eed6bf;
+}
+
+/* ---------- Cabecera más alta ---------- */
+header {
+    padding: 2rem 3rem;
+}
+header h1 {
+    font-size: 2.1rem;
+}
+nav a {
+    font-size: 1.08rem;
+}
+
+/* ---------- Cuadro de mando: sin franjas de color en las tarjetas ---------- */
+.kpi {
+    border-top: 1px solid #e2e8f0;
+}
+main > ul.ranking > li {
+    border-left: 1px solid #e2e8f0;
+}
+

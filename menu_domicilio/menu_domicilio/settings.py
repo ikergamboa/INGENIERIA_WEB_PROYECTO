@@ -147,3 +147,6 @@ REST_FRAMEWORK = {
         'rest_framework.renderers.JSONRenderer',
     ],
 }
+
+# Página a la que Django manda a quien entra sin sesión en una vista con @login_required
+LOGIN_URL = 'gestion:login'
