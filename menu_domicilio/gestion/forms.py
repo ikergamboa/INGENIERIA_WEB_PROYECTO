@@ -1,13 +1,32 @@
 from django import forms
+from django.contrib.auth.models import User
 from django.utils import timezone
 from catalogo.models import Plato, MenuDia
 
 class RegistroForm(forms.Form):
-    username = forms.CharField(label="Nombre de usuario", max_length=150)
-    email = forms.EmailField(label="Correo electrónico")
-    password = forms.CharField(label="Contraseña", widget=forms.PasswordInput)
+    username = forms.CharField(label="Nombre de usuario", max_length=150,
+                               error_messages={'required': "Escribe un nombre de usuario."})
+    email = forms.EmailField(label="Correo electrónico",
+                             error_messages={'required': "Escribe tu correo electrónico.",
+                                             'invalid': "Introduce un correo electrónico válido."})
+    password = forms.CharField(label="Contraseña", widget=forms.PasswordInput,
+                               error_messages={'required': "Escribe una contraseña."})
     telefono = forms.CharField(label="Teléfono", max_length=15, required=False)
     direccion = forms.CharField(label="Dirección", max_length=250, required=False)
+
+    def clean_email(self):
+        # No puede haber dos cuentas con el mismo correo (sin distinguir mayúsculas)
+        email = self.cleaned_data['email']
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Ya hay una cuenta con este correo electrónico.")
+        return email
+
+    def clean_password(self):
+        # Contraseña con un mínimo de 8 caracteres
+        password = self.cleaned_data['password']
+        if len(password) < 8:
+            raise forms.ValidationError("La contraseña debe tener al menos 8 caracteres.")
+        return password
 
 class LoginForm(forms.Form):
     username = forms.CharField(label="Nombre de usuario", max_length=150)

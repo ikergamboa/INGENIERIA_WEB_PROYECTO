@@ -10,7 +10,7 @@
 </head>
 <body>
     <header>
-        <h1>Menu a Domicilio</h1>
+        <h1>Menú a Domicilio</h1>
         <!-- Botón del menú en móvil (lo controla static/js/menu_movil.js) -->
         <button type="button" class="menu-boton" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu-principal">☰</button>
         <nav id="menu-principal">
@@ -19,13 +19,13 @@
 
                 {% if user.is_staff %}
                     <!-- El administrador solo gestiona: menús, pedidos y cuadro de mando -->
-                    <li><a href="{% url 'gestion:panel_cocina' %}">Panel de Cocina</a></li>
+                    <li><a href="{% url 'gestion:panel_cocina' %}">Panel de cocina</a></li>
                 {% else %}
                     <!-- Visitantes y clientes -->
                     <li><a href="{% url 'catalogo:empieza' %}">Empieza</a></li>
                     <li><a href="{% url 'catalogo:menus_disponibles' %}">Carta</a></li>
                     {% if user.is_authenticated %}
-                        <li><a href="{% url 'pedidos:mis_pedidos' %}">Mis Pedidos</a></li>
+                        <li><a href="{% url 'pedidos:mis_pedidos' %}">Mis pedidos</a></li>
                     {% endif %}
                 {% endif %}
             </ul>
@@ -34,10 +34,10 @@
                 {% if user.is_authenticated %}
                     <!-- Usuario con sesión iniciada -->
                     <li><span>Hola, {{ user.username }}</span></li>
-                    <li><a href="{% url 'gestion:logout' %}">Cerrar Sesión</a></li>
+                    <li><a href="{% url 'gestion:logout' %}">Cerrar sesión</a></li>
                 {% else %}
                     <!-- Opciones para visitantes / invitados -->
-                    <li><a href="{% url 'gestion:login' %}">Iniciar Sesión</a></li>
+                    <li><a href="{% url 'gestion:login' %}">Iniciar sesión</a></li>
                     <li><a href="{% url 'gestion:registro' %}">Registrarse</a></li>
                 {% endif %}
             </ul>
@@ -59,7 +59,7 @@
         <div class="pie-contenido">
 
             <section class="pie-marca">
-                <p class="pie-logo">Menu a Domicilio</p>
+                <p class="pie-logo">Menú a Domicilio</p>
                 <p>Comida casera preparada cada día y entregada en tu casa. Elige tus primeros, segundos, postres y bebidas en pocos clics.</p>
             </section>
 
@@ -68,7 +68,7 @@
                 <ul>
                     <li><a href="{% url 'inicio' %}">Inicio</a></li>
                     {% if user.is_staff %}
-                        <li><a href="{% url 'gestion:panel_cocina' %}">Panel de Cocina</a></li>
+                        <li><a href="{% url 'gestion:panel_cocina' %}">Panel de cocina</a></li>
                     {% else %}
                         <li><a href="{% url 'catalogo:empieza' %}">Empieza</a></li>
                         <li><a href="{% url 'catalogo:menus_disponibles' %}">Carta</a></li>
@@ -91,7 +91,7 @@
         </div>
 
         <div class="pie-legal">
-            <p>&copy; {% now "Y" %} Menu a Domicilio. Proyecto de Ingeniería Web.</p>
+            <p>&copy; {% now "Y" %} Menú a Domicilio. Proyecto de Ingeniería Web.</p>
         </div>
     </footer>
 

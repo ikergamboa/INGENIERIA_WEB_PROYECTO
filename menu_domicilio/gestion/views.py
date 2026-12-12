@@ -21,8 +21,10 @@ def registro(request):
         # 1. Asociamos los datos recibidos al formulario y los validamos
         form = RegistroForm(request.POST)
         if not form.is_valid():
+            # Mostramos el primer error concreto (contraseña corta, correo repetido...)
+            errores = [e for lista in form.errors.values() for e in lista]
             return render(request, 'gestion/registro.html', {
-                'error': 'Revisa los datos del formulario: hay campos vacíos o con formato incorrecto.'
+                'error': errores[0] if errores else 'Revisa los datos del formulario.'
             })
 
         # Datos ya validados y limpios (sin espacios al principio ni al final)
@@ -101,7 +103,7 @@ def crear_plato(request):
             return redirect('gestion:panel_cocina')
     else:
         form = PlatoForm()
-    return render(request, 'gestion/form_plato.html', {'form': form, 'titulo': 'Añadir Nuevo Plato'})
+    return render(request, 'gestion/form_plato.html', {'form': form, 'titulo': 'Añadir nuevo plato'})
 
 @staff_member_required
 def editar_plato(request, plato_id):

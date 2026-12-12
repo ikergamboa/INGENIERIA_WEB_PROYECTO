@@ -1575,7 +1575,7 @@ footer.pie {
     align-items: center;
     gap: 1.5rem;
     flex-wrap: wrap;
-    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    background: linear-gradient(135deg, #1a3326 0%, #2a4a37 100%);
     color: #ffffff;
     border-radius: 20px;
     padding: 1.75rem 2rem;
@@ -2137,15 +2137,17 @@ body {
     background: #eed6bf;
 }
 
-/* ---------- Cabecera más alta ---------- */
-header {
-    padding: 2rem 3rem;
-}
-header h1 {
-    font-size: 2.1rem;
-}
-nav a {
-    font-size: 1.08rem;
+/* ---------- Cabecera más alta (solo en pantallas grandes; en móvil se queda la compacta) ---------- */
+@media (min-width: 901px) {
+    header {
+        padding: 2rem 3rem;
+    }
+    header h1 {
+        font-size: 2.1rem;
+    }
+    nav a {
+        font-size: 1.08rem;
+    }
 }
 
 /* ---------- Cuadro de mando: sin franjas de color en las tarjetas ---------- */
@@ -2154,5 +2156,14 @@ nav a {
 }
 main > ul.ranking > li {
     border-left: 1px solid #e2e8f0;
+}
+
+/* ---------- Botón ☰ del móvil visible sobre la cabecera verde ---------- */
+.menu-boton {
+    color: #f5e4d1;
+    border-color: rgba(245, 228, 209, 0.5);
+}
+.menu-boton:hover {
+    background: rgba(245, 228, 209, 0.15);
 }
 

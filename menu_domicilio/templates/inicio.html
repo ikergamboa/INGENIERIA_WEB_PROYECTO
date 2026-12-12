@@ -17,16 +17,16 @@
         <li>
             <span class="paso-numero">3</span>
             <h3>Recíbelo en casa</h3>
-            <p>Sigue tus pedidos desde la sección Mis Pedidos.</p>
+            <p>Sigue tus pedidos desde la sección Mis pedidos.</p>
         </li>
     </ol>
 {% endblock %}
 
 {% block portada %}
     <section class="portada">
-        <video src="{% static 'video/portada_hd_editado.mp4' %}" alt="Video de portada" class="inicio-video" autoplay muted loop></video>
+        <video src="{% static 'video/portada_hd_editado.mp4' %}" aria-label="Vídeo de portada" class="inicio-video" autoplay muted loop></video>
         <div class="portada-texto">
-            <h2>Bienvenido a nuestro Restaurante</h2>
+            <h2>Bienvenido a nuestro restaurante</h2>
             <p>Descubre nuestra deliciosa selección de platos.</p>
             {% if user.is_staff %}
                 <a href="{% url 'gestion:panel_cocina' %}" class="btn btn-grande">Ir al panel de cocina</a>
@@ -99,7 +99,7 @@
                 </div>
             </li>
             <li class="resena">
-                <p class="resena-texto">"Platos caseros, bien cocinados y con buen sabor. Nos encantan a toda la familia, sobre todo la lasaña."</p>
+                <p class="resena-texto">"Platos caseros, bien cocinados y con buen sabor. A toda la familia le encantan, sobre todo la lasaña."</p>
                 <div class="resena-pie">
                     <span class="resena-estrellas" aria-label="5 de 5 estrellas">★★★★★</span>
                     <div>

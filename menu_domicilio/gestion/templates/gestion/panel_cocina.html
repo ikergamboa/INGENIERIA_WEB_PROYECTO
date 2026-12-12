@@ -2,9 +2,9 @@
 {% load static %}
 
 {% block content %}
-  <h2>Panel de Cocina (Administración)</h2>
+  <h2>Panel de cocina (administración)</h2>
   {% include 'gestion/_subnav.html' %}
-  <a href="{% url 'gestion:crear_plato' %}" class="btn">+ Añadir Nuevo Plato</a>
+  <a href="{% url 'gestion:crear_plato' %}" class="btn">+ Añadir nuevo plato</a>
 
   <!-- Token CSRF que el JavaScript envía en la cabecera X-CSRFToken de las peticiones AJAX -->
   {% csrf_token %}

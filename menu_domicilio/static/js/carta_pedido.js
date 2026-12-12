@@ -28,7 +28,7 @@ function actualizarCarta() {
 
   if (unidades > 0) {
     resumenCarta.textContent = unidades + (unidades === 1 ? ' plato' : ' platos') +
-      ' · Total: ' + total.toFixed(2) + ' €';
+      ' · Total: ' + total.toFixed(2).replace('.', ',') + ' €';
   } else {
     resumenCarta.textContent = 'Añade platos con el botón +.';
   }

@@ -102,7 +102,7 @@ function actualizarPedido() {
   const ahorro = porSeparado - precioMenu;
   textoAhorro.hidden = ahorro <= 0;
   if (ahorro > 0) {
-    textoAhorro.innerHTML = '<s>' + porSeparado.toFixed(2) + ' €</s> por separado · ¡Te ahorras ' + ahorro.toFixed(2) + ' €!';
+    textoAhorro.innerHTML = '<s>' + porSeparado.toFixed(2).replace('.', ',') + ' €</s> por separado · ¡Te ahorras ' + ahorro.toFixed(2).replace('.', ',') + ' €!';
   }
 
   if (botonMenu) botonMenu.disabled = principales === 0;
