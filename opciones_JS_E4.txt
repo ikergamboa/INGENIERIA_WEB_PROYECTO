@@ -24,14 +24,13 @@ Ficheros:
   - menu_domicilio/gestion/views.py                     (vistas api_stock_plato y api_borrar_plato)
   - menu_domicilio/gestion/urls.py                      (rutas cocina/api/...)
   - menu_domicilio/gestion/templates/gestion/panel_cocina.html
-  - menu_domicilio/gestion/tests.py                     (tests de las peticiones AJAX)
 
 Funcionamiento:
   a) Update del stock: al pulsar + o − junto al stock de un plato, el navegador envía con fetch()
      una petición PATCH a /gestion/cocina/api/platos/<id>/stock/ con el cuerpo JSON
      {"cambio": 1} o {"cambio": -1}. El servidor valida los datos (no deja stock negativo),
      guarda el cambio y responde en JSON: {"ok": true, "id": ..., "num_disponible": ...}.
-     El JavaScript escribe el nuevo stock en la tabla, con un pequeño destello, y un mensaje.
+     El JavaScript escribe el nuevo stock en la tabla, con un pequeño destello.
 
   b) Delete de un plato: al pulsar "Borrar" se pide confirmación y se envía una petición DELETE
      a /gestion/cocina/api/platos/<id>/. El servidor borra el plato y responde en JSON
